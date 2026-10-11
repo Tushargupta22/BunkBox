@@ -14,16 +14,17 @@ type TabType = 'overview' | 'highlights' | 'deals' | 'coupons' | 'rewards' | 'ap
 
 export const OwnerDashboard: React.FC = () => {
   const navigate = useNavigate();
-  const { owner, isOwnerAuthenticated, mustChangePassword, logout, changePassword } = useOwner();
+  const { owner, isOwnerAuthenticated, mustChangePassword, isLoading, logout, changePassword } = useOwner();
 
   // Route protection
   useEffect(() => {
+    if (isLoading) return;
     if (!isOwnerAuthenticated) {
       navigate('/owner/login');
     } else if (mustChangePassword) {
       navigate('/owner/change-password');
     }
-  }, [isOwnerAuthenticated, mustChangePassword, navigate]);
+  }, [isLoading, isOwnerAuthenticated, mustChangePassword, navigate]);
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<TabType>('overview');

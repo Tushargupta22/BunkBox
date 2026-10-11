@@ -4,7 +4,7 @@ import { useOwner } from '../../context/OwnerContext';
 
 export const OwnerChangePassword: React.FC = () => {
   const navigate = useNavigate();
-  const { changePassword, isOwnerAuthenticated, mustChangePassword } = useOwner();
+  const { changePassword, isOwnerAuthenticated, mustChangePassword, isLoading } = useOwner();
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -16,10 +16,11 @@ export const OwnerChangePassword: React.FC = () => {
 
   // If not authenticated, send to login
   React.useEffect(() => {
+    if (isLoading) return;
     if (!isOwnerAuthenticated) {
       navigate('/owner/login');
     }
-  }, [isOwnerAuthenticated, navigate]);
+  }, [isLoading, isOwnerAuthenticated, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

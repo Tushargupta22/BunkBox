@@ -33,7 +33,7 @@ export const setAuthToken = (token: string | null) => {
 const OWNER_TOKEN_KEY = 'cafetarea_owner_token';
 
 export const getOwnerToken = (): string | null => {
-  return localStorage.getItem(OWNER_TOKEN_KEY);
+  return localStorage.getItem(OWNER_TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
 };
 
 export const setOwnerToken = (token: string | null) => {
@@ -594,7 +594,7 @@ export interface OwnerDashboardStats {
 
 export const ownerApi = {
   login: (credentials: { username: string; password: string }) =>
-    request<{
+    ownerRequest<{
       success: boolean;
       message: string;
       token: string;

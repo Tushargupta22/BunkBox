@@ -42,6 +42,9 @@ export const OwnerProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (res.success && res.owner) {
         setOwner(res.owner);
         setMustChangePassword(Boolean(res.owner.mustChangePassword));
+        if (token && !localStorage.getItem('cafetarea_owner_token')) {
+          setOwnerToken(token);
+        }
       } else {
         setOwnerToken(null);
         setOwner(null);
