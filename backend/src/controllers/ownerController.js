@@ -401,6 +401,15 @@ export const updateOwnerDeal = async (req, res, next) => {
       deal.availableFor = availableFor;
     }
 
+    // Auto-renew expiry if activating or featuring a deal whose expiry has already passed
+    if (deal.isActive && deal.showInHighlights && expiryDate === undefined) {
+      if (!deal.expiryDate || new Date(deal.expiryDate).getTime() < Date.now()) {
+        const renewedExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        renewedExpiry.setHours(23, 59, 59, 999);
+        deal.expiryDate = renewedExpiry;
+      }
+    }
+
     const orig = originalPrice !== undefined ? Number(originalPrice) : deal.originalPrice;
     const disc = discountedPrice !== undefined ? Number(discountedPrice) : deal.discountedPrice;
 
@@ -945,10 +954,28 @@ export const uploadPromoImage = async (req, res, next) => {
 export const getPublicDeals = async (req, res, next) => {
   try {
     const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const expiryThreshold = new Date(startOfToday.getTime() - 24 * 60 * 60 * 1000);
+    const startThreshold = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
     const query = {
       isActive: true,
-      startDate: { $lte: now },
-      expiryDate: { $gte: now }
+      $and: [
+        {
+          $or: [
+            { startDate: { $exists: false } },
+            { startDate: null },
+            { startDate: { $lte: startThreshold } }
+          ]
+        },
+        {
+          $or: [
+            { expiryDate: { $exists: false } },
+            { expiryDate: null },
+            { expiryDate: { $gte: expiryThreshold } }
+          ]
+        }
+      ]
     };
 
     const deals = await Deal.find(query).sort({ createdAt: -1 });
@@ -965,11 +992,29 @@ export const getPublicDeals = async (req, res, next) => {
 export const getTodaysHighlights = async (req, res, next) => {
   try {
     const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const expiryThreshold = new Date(startOfToday.getTime() - 24 * 60 * 60 * 1000);
+    const startThreshold = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
     const query = {
       isActive: true,
       showInHighlights: true,
-      startDate: { $lte: new Date(now.getTime() + 24 * 60 * 60 * 1000) },
-      expiryDate: { $gte: new Date(now.getTime() - 24 * 60 * 60 * 1000) }
+      $and: [
+        {
+          $or: [
+            { startDate: { $exists: false } },
+            { startDate: null },
+            { startDate: { $lte: startThreshold } }
+          ]
+        },
+        {
+          $or: [
+            { expiryDate: { $exists: false } },
+            { expiryDate: null },
+            { expiryDate: { $gte: expiryThreshold } }
+          ]
+        }
+      ]
     };
 
     const deals = await Deal.find(query).sort({ updatedAt: -1, createdAt: -1 });
@@ -1002,7 +1047,7 @@ export const getTodaysHighlights = async (req, res, next) => {
         price: topDeal.discountedPrice,
         originalPrice: topDeal.originalPrice,
         discountPercentage: topDeal.discountPercentage,
-        availableFor: topDeal.availableFor,
+        availableFor: topDeal.availableFor || 'both',
         badge: `${topDeal.discountPercentage}% OFF`,
         badgeText: `${topDeal.discountPercentage}% OFF`,
         ctaText: 'Order Now',

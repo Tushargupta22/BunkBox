@@ -19,6 +19,7 @@ import {
   deleteOwnerReward,
   getOwnerHighlightSettings,
   updateOwnerHighlightSettings,
+  getTodaysHighlights,
   uploadPromoImage,
   recoverOwnerAccount
 } from '../controllers/ownerController.js';
@@ -54,7 +55,9 @@ router.post('/rewards', requireAuth, requireOwner, createOwnerReward);
 router.put('/rewards/:id', requireAuth, requireOwner, updateOwnerReward);
 router.delete('/rewards/:id', requireAuth, requireOwner, deleteOwnerReward);
 
-// 6. Highlight Appearance Settings
+// 6. Highlight Appearance Settings & Highlights
+router.get('/highlights', getTodaysHighlights);
+router.get('/highlights/today', getTodaysHighlights);
 router.get('/highlights/settings', requireAuth, requireOwner, getOwnerHighlightSettings);
 router.put('/highlights/settings', requireAuth, requireOwner, updateOwnerHighlightSettings);
 

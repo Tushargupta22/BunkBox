@@ -723,7 +723,11 @@ export const ownerApi = {
     ownerRequest<{ success: boolean; message: string; imageUrl: string }>('/owner/upload-image', {
       method: 'POST',
       body: JSON.stringify({ imageBase64 })
-    })
+    }),
+
+  // Highlights
+  getTodaysHighlights: () =>
+    request<{ success: boolean; count: number; deals: Deal[]; settings: HighlightSettings; highlight?: HighlightSettings }>('/owner/highlights')
 };
 
 export const dealsApi = {
@@ -741,5 +745,10 @@ export const dealsApi = {
 
   getHighlightSettings: () =>
     request<{ success: boolean; settings: HighlightSettings; highlight?: HighlightSettings }>('/highlights/settings')
+};
+
+export const ownerService = {
+  ...ownerApi,
+  getTodaysHighlights: dealsApi.getTodaysHighlights
 };
 

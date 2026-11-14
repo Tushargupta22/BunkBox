@@ -142,7 +142,7 @@ export const Home: React.FC = () => {
   const visibleHighlightedDeals = React.useMemo(() => {
     return (highlightDeals || []).filter(deal => {
       if (!deal.isActive || !deal.showInHighlights) return false;
-      if (deal.availableFor === 'both') return true;
+      if (deal.availableFor === 'both' || !deal.availableFor) return true;
       if (deal.availableFor === 'subscriber') return isSubscriber;
       if (deal.availableFor === 'normal') return !isSubscriber;
       return true;
@@ -152,6 +152,9 @@ export const Home: React.FC = () => {
   const currentDeal = visibleHighlightedDeals.length > 0
     ? visibleHighlightedDeals[Math.min(activeHighlightIndex, visibleHighlightedDeals.length - 1)]
     : null;
+
+  // Static highlightSettings should ONLY act as a fallback when no eligible owner-created deal exists
+  const hasEligibleDeals = (highlightDeals || []).some(d => d.isActive && d.showInHighlights);
 
   const activeHighlight = currentDeal
     ? {
@@ -165,10 +168,10 @@ export const Home: React.FC = () => {
       badge: `${currentDeal.discountPercentage}% OFF`,
       badgeText: `${currentDeal.discountPercentage}% OFF`,
       ctaText: 'Order Now',
-      availableFor: currentDeal.availableFor,
+      availableFor: currentDeal.availableFor || 'both',
       isActive: currentDeal.isActive
     }
-    : (highlightSettings && highlightSettings.isActive !== false && highlightSettings.name)
+    : (!hasEligibleDeals && highlightSettings && highlightSettings.isActive !== false && highlightSettings.name)
       ? {
         _id: highlightSettings._id || 'today-highlight',
         name: highlightSettings.name,
