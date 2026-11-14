@@ -46,17 +46,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-on-surface/40 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-3 sm:px-4 bg-on-surface/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="w-full max-w-2xl bg-surface-container-lowest rounded-3xl shadow-2xl overflow-hidden border border-surface-container">
         {/* Search Input Bar */}
-        <div className="flex items-center px-space-md py-space-sm border-b border-surface-container gap-space-sm">
+        <div className="flex items-center px-space-sm sm:px-space-md py-space-sm border-b border-surface-container gap-2 sm:gap-space-sm">
           <span className="material-symbols-outlined text-2xl text-outline">search</span>
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search burgers, cold coffees, bowls, counters..."
-            className="flex-1 bg-transparent border-none outline-none font-body-lg text-on-surface placeholder:text-on-surface-variant text-body-lg"
+            placeholder="Search burgers, cold coffees, bowls..."
+            className="flex-1 bg-transparent border-none outline-none font-body-md text-on-surface placeholder:text-on-surface-variant text-body-md"
             autoFocus
           />
           <button
@@ -129,7 +129,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             <kbd className="px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono">ESC</kbd>
             <span>to close</span>
           </div>
-          <span className="text-primary font-bold">JECRC Cafeteria Instant Menu Search</span>
+          <span className="text-primary font-bold hidden sm:inline">JECRC Cafeteria Instant Menu Search</span>
         </div>
       </div>
     </div>

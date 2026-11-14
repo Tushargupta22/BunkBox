@@ -19,7 +19,7 @@ export const StudentLayout: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       <Header onOpenSearch={() => setIsSearchOpen(true)} />
       
-      <main className="flex-1 w-full pt-28">
+      <main className="flex-1 w-full pt-24 sm:pt-28">
         <Outlet />
       </main>
 

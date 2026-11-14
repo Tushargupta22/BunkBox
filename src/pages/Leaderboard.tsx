@@ -83,28 +83,28 @@ export const Leaderboard: React.FC = () => {
 
   return (
     <div className="bg-surface w-full min-h-screen">
-      <div className="space-y-space-xl mx-auto px-gutter-desktop py-space-xl w-full max-w-container-max">
+      <div className="space-y-space-xl mx-auto px-gutter-mobile sm:px-gutter-desktop py-6 sm:py-space-xl w-full max-w-container-max">
         {/* Header Title & Period Filter */}
         <div className="flex lg:flex-row flex-col justify-between items-start lg:items-end gap-space-md">
           <div>
-            <div className="flex items-center gap-space-xs mb-1 font-label-md font-bold text-label-md text-primary uppercase tracking-wider">
+            <div className="flex items-center gap-space-xs mb-1 font-label-md font-bold text-xs sm:text-label-md text-primary uppercase tracking-wider">
               <span className="text-base material-symbols-outlined">military_tech</span>
               <span>Campus Food Championship</span>
             </div>
-            <h1 className="font-display-hero-mobile md:font-display-hero font-extrabold text-on-surface tracking-tight">
+            <h1 className="font-display-hero-mobile md:font-display-hero font-extrabold text-2xl sm:text-display-hero-mobile md:text-display-hero text-on-surface tracking-tight">
               {period === 'daily' ? 'Daily Top Spenders' : period === 'weekly' ? 'Weekly Standings' : 'Monthly Hall of Fame'}
             </h1>
-            <p className="mt-1 max-w-xl font-body-md text-body-md text-on-surface-variant">
+            <p className="mt-1 max-w-xl font-body-md text-sm sm:text-body-md text-on-surface-variant">
               Real-time rankings calculated live from North Dining Hall &amp; Express Kiosks.
             </p>
           </div>
 
-          <div className="flex sm:flex-row flex-col items-start sm:items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
             {/* Period Tabs */}
             <div className="flex bg-surface-container-low shadow-sm p-1 border border-surface-container rounded-2xl">
               <button
                 onClick={() => setPeriod('daily')}
-                className={`px-4 py-1.5 rounded-xl font-label-md text-label-md font-bold transition-all cursor-pointer ${
+                className={`px-3 sm:px-4 py-1.5 rounded-xl font-label-md text-xs sm:text-label-md font-bold transition-all cursor-pointer ${
                   period === 'daily'
                     ? 'bg-primary-container text-on-primary shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -114,7 +114,7 @@ export const Leaderboard: React.FC = () => {
               </button>
               <button
                 onClick={() => setPeriod('weekly')}
-                className={`px-4 py-1.5 rounded-xl font-label-md text-label-md font-bold transition-all cursor-pointer ${
+                className={`px-3 sm:px-4 py-1.5 rounded-xl font-label-md text-xs sm:text-label-md font-bold transition-all cursor-pointer ${
                   period === 'weekly'
                     ? 'bg-primary-container text-on-primary shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -124,7 +124,7 @@ export const Leaderboard: React.FC = () => {
               </button>
               <button
                 onClick={() => setPeriod('monthly')}
-                className={`px-4 py-1.5 rounded-xl font-label-md text-label-md font-bold transition-all cursor-pointer ${
+                className={`px-3 sm:px-4 py-1.5 rounded-xl font-label-md text-xs sm:text-label-md font-bold transition-all cursor-pointer ${
                   period === 'monthly'
                     ? 'bg-primary-container text-on-primary shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -134,9 +134,9 @@ export const Leaderboard: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex items-center gap-space-sm bg-surface-container-low px-space-md py-space-xs border border-surface-container rounded-2xl">
-              <span className="bg-secondary rounded-full w-2.5 h-2.5 animate-pulse"></span>
-              <span className="font-label-md font-bold text-label-md text-on-surface">MongoDB Live</span>
+            <div className="flex items-center gap-1.5 sm:gap-space-sm bg-surface-container-low px-3 sm:px-space-md py-1.5 sm:py-space-xs border border-surface-container rounded-2xl">
+              <span className="bg-secondary rounded-full w-2 sm:w-2.5 h-2 sm:h-2.5 animate-pulse shrink-0"></span>
+              <span className="font-label-md font-bold text-xs sm:text-label-md text-on-surface">MongoDB Live</span>
             </div>
           </div>
         </div>
@@ -173,7 +173,7 @@ export const Leaderboard: React.FC = () => {
           <div className="items-end gap-space-md grid grid-cols-1 md:grid-cols-3 pt-space-md">
           {/* 🥈 #2 Silver Podium Card */}
           {rank2User && (
-          <div className="relative flex flex-col items-center order-2 md:order-1 bg-surface-container-lowest shadow-md p-space-lg border border-surface-container/60 rounded-3xl overflow-hidden text-center">
+          <div className="relative flex flex-col items-center order-2 md:order-1 bg-surface-container-lowest shadow-md p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl overflow-hidden text-center">
             <div className="-top-10 -right-10 absolute bg-surface-variant/40 blur-xl rounded-full w-24 h-24"></div>
             <div className="flex justify-center items-center bg-surface-container-high shadow-sm mb-space-xs rounded-full w-10 h-10 font-headline-sm font-bold text-headline-sm text-on-surface">
               🥈 2
@@ -204,7 +204,7 @@ export const Leaderboard: React.FC = () => {
 
           {/* 🥇 #1 Champion Podium Card (Central, Crowned) */}
           {rank1User && (
-          <div className={`relative flex flex-col items-center order-1 md:order-2 bg-surface-container-lowest shadow-xl -mt-space-sm p-space-xl border-2 border-primary-container rounded-3xl overflow-hidden text-center ${
+          <div className={`relative flex flex-col items-center order-1 md:order-2 bg-surface-container-lowest shadow-xl -mt-space-sm p-5 sm:p-space-xl border-2 border-primary-container rounded-3xl overflow-hidden text-center ${
             !rank2User ? 'md:col-start-2' : ''
           }`}>
             <div className="top-0 absolute inset-x-0 bg-gradient-to-r from-surface-tint via-primary-container to-surface-tint h-2"></div>
@@ -256,7 +256,7 @@ export const Leaderboard: React.FC = () => {
 
           {/* 🥉 #3 Bronze Podium Card */}
           {rank3User && (
-          <div className="relative flex flex-col items-center order-3 bg-surface-container-lowest shadow-md p-space-lg border border-surface-container/60 rounded-3xl overflow-hidden text-center">
+          <div className="relative flex flex-col items-center order-3 bg-surface-container-lowest shadow-md p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl overflow-hidden text-center">
             <div className="-top-10 -left-10 bg-primary-fixed-dim/30 absolute blur-xl rounded-full w-24 h-24"></div>
             <div className="flex justify-center items-center bg-surface-container-high shadow-sm mb-space-xs rounded-full w-10 h-10 font-headline-sm font-bold text-headline-sm text-on-surface">
               🥉 3
@@ -289,12 +289,12 @@ export const Leaderboard: React.FC = () => {
 
         {/* Full Campus Standings Table */}
         {!loading && users.length > 0 && (
-        <section className="space-y-space-md bg-surface-container-lowest shadow-md p-space-lg md:p-space-xl border border-surface-container/60 rounded-3xl">
-          <div className="flex justify-between items-center">
-            <h3 className="font-headline-sm font-bold text-headline-sm text-on-surface">
+        <section className="space-y-space-md bg-surface-container-lowest shadow-md p-4 sm:p-space-lg md:p-space-xl border border-surface-container/60 rounded-3xl">
+          <div className="flex sm:flex-row flex-col justify-between items-start sm:items-center gap-1 sm:gap-0">
+            <h3 className="font-headline-sm font-bold text-lg sm:text-headline-sm text-on-surface">
               Complete Top Rankings
             </h3>
-            <span className="font-label-sm text-label-sm text-on-surface-variant">
+            <span className="font-label-sm text-xs sm:text-label-sm text-on-surface-variant">
               Showing {users.length} campus contenders
             </span>
           </div>
@@ -303,49 +303,49 @@ export const Leaderboard: React.FC = () => {
             {remaining.map(u => (
               <div
                 key={u.rank}
-                className={`p-space-md rounded-2xl flex items-center justify-between transition-colors ${
+                className={`p-3 sm:p-space-md rounded-2xl flex items-center justify-between transition-colors ${
                   u.isCurrentUser
                     ? 'bg-gradient-to-r from-primary-container/15 via-surface-container-low to-surface-container-lowest border border-primary-container/30'
                     : 'bg-surface-container-low hover:bg-surface-container'
                 }`}
               >
-                <div className="flex items-center gap-space-md">
-                  <span className="w-8 font-headline-sm font-extrabold text-headline-sm text-on-surface-variant text-center">
+                <div className="flex items-center gap-2.5 sm:gap-space-md min-w-0">
+                  <span className="w-6 sm:w-8 font-headline-sm font-extrabold text-sm sm:text-headline-sm text-on-surface-variant text-center shrink-0">
                     {u.rank}
                   </span>
                   {u.avatar ? (
                     <img
                       src={u.avatar}
                       alt={u.name}
-                      className="shadow-sm rounded-full w-11 h-11 object-cover"
+                      className="shadow-sm rounded-full w-9 h-9 sm:w-11 sm:h-11 object-cover shrink-0"
                     />
                   ) : (
-                    <div className="flex justify-center items-center bg-surface-container-highest rounded-full w-11 h-11 font-bold text-on-surface text-sm">
+                    <div className="flex justify-center items-center bg-surface-container-highest rounded-full w-9 h-9 sm:w-11 sm:h-11 font-bold text-on-surface text-xs sm:text-sm shrink-0">
                       {u.initials || 'CB'}
                     </div>
                   )}
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="block font-title-md font-bold text-on-surface text-title-md">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="block font-title-md font-bold text-xs sm:text-title-md text-on-surface truncate">
                         {u.name}
                       </span>
                       {u.isCurrentUser && (
-                        <span className="bg-primary-container px-space-xs py-0.2 rounded-full font-label-sm font-bold text-label-sm text-on-primary">
+                        <span className="bg-primary-container px-1.5 py-0.2 rounded-full font-label-sm font-bold text-[10px] sm:text-label-sm text-on-primary shrink-0">
                           YOU
                         </span>
                       )}
                     </div>
-                    <span className="font-body-sm text-body-sm text-on-surface-variant">
+                    <span className="font-body-sm text-[10px] sm:text-body-sm text-on-surface-variant truncate block">
                       {u.department} • {u.ordersCount} orders
                     </span>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <span className="block font-headline-sm font-bold text-headline-sm text-on-surface">
+                <div className="text-right shrink-0 ml-2">
+                  <span className="block font-headline-sm font-bold text-sm sm:text-headline-sm text-on-surface">
                     ₹{u.spend}
                   </span>
-                  <span className="font-label-sm font-bold text-label-sm text-secondary">
+                  <span className="font-label-sm font-bold text-xs sm:text-label-sm text-secondary">
                     +{u.points} pts
                   </span>
                 </div>
@@ -354,7 +354,7 @@ export const Leaderboard: React.FC = () => {
           </div>
 
           {/* Rules & Rewards Tier Info */}
-          <div className="gap-space-md grid grid-cols-1 md:grid-cols-3 bg-surface-container-low mt-space-xl p-space-lg rounded-2xl">
+          <div className="gap-space-md grid grid-cols-1 md:grid-cols-3 bg-surface-container-low mt-space-xl p-4 sm:p-space-lg rounded-2xl">
             <div className="space-y-1">
               <span className="flex items-center gap-1 font-title-md font-bold text-amber-600 text-title-md">
                 🥇 Gold Tier (#1)

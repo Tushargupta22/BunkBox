@@ -16,8 +16,8 @@ export const TrackOrder: React.FC = () => {
 
   if (!isAuthenticated) {
     return (
-      <div className="w-full bg-surface min-h-[80vh] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-surface-container-lowest border border-surface-container p-8 rounded-3xl shadow-xl text-center flex flex-col items-center">
+      <div className="w-full bg-surface min-h-[80vh] flex items-center justify-center p-4 sm:p-6">
+        <div className="max-w-md w-full bg-surface-container-lowest border border-surface-container p-5 sm:p-8 rounded-3xl shadow-xl text-center flex flex-col items-center">
           <div className="w-16 h-16 rounded-2xl bg-primary-container/10 text-primary flex items-center justify-center mb-4">
             <span className="material-symbols-outlined text-3xl">receipt_long</span>
           </div>
@@ -49,52 +49,52 @@ export const TrackOrder: React.FC = () => {
 
   return (
     <div className="w-full bg-surface min-h-screen">
-      <div className="w-full max-w-container-max mx-auto px-gutter-desktop py-space-xl space-y-space-2xl">
+      <div className="w-full max-w-container-max mx-auto px-gutter-mobile sm:px-gutter-desktop py-6 sm:py-space-xl space-y-space-xl sm:space-y-space-2xl">
         {/* Live Kitchen Ticket Card */}
         {activeOrder ? (
-          <div className="w-full bg-surface-container-lowest rounded-3xl p-space-lg md:p-space-xl shadow-xl relative overflow-hidden border border-surface-container/60">
+          <div className="w-full bg-surface-container-lowest rounded-3xl p-4 sm:p-space-lg md:p-space-xl shadow-xl relative overflow-hidden border border-surface-container/60">
             {/* Ambient Background Glows */}
             <div className="absolute -right-24 -top-24 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
             <div className="absolute -left-20 -bottom-20 w-72 h-72 bg-secondary-container/15 rounded-full blur-2xl pointer-events-none"></div>
 
             {/* Ticket Header & Status */}
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-space-md mb-space-xl relative z-10">
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-space-md mb-space-lg sm:mb-space-xl relative z-10">
               <div className="space-y-space-2xs">
                 <div className="flex flex-wrap items-center gap-space-xs">
-                  <span className="px-space-xs py-0.5 rounded-full bg-primary-container/15 text-primary font-label-md text-label-md font-bold">
+                  <span className="px-space-xs py-0.5 rounded-full bg-primary-container/15 text-primary font-label-md text-xs sm:text-label-md font-bold">
                     LIVE KITCHEN TICKET
                   </span>
-                  <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                  <span className="font-headline-sm text-lg sm:text-headline-sm text-on-surface font-bold">
                     Order {activeOrder.orderNumber}
                   </span>
                   <span className="text-outline-variant">•</span>
-                  <span className="font-body-md text-body-md text-on-surface-variant font-medium">
+                  <span className="font-body-md text-sm sm:text-body-md text-on-surface-variant font-medium">
                     {activeOrder.station}
                   </span>
                 </div>
-                <p className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-2xs">
+                <p className="font-body-sm text-xs sm:text-body-sm text-on-surface-variant flex items-center gap-space-2xs">
                   <span className="inline-block w-2 h-2 rounded-full bg-secondary animate-ping"></span>
                   <span>Real-time kitchen broadcast synced with Counter Display</span>
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-space-md">
-                <div className="flex items-center gap-space-xs bg-surface-container px-space-md py-space-xs rounded-2xl shadow-sm">
-                  <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-space-md w-full sm:w-auto">
+                <div className="flex items-center gap-space-xs bg-surface-container px-3 sm:px-space-md py-2 sm:py-space-xs rounded-2xl shadow-sm">
+                  <span className="font-label-sm text-xs sm:text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">
                     Pickup Token
                   </span>
-                  <div className="font-headline-lg text-headline-lg text-primary tracking-tight font-black leading-none ml-1">
+                  <div className="font-headline-lg text-2xl sm:text-headline-lg text-primary tracking-tight font-black leading-none ml-1">
                     {activeOrder.tokenNumber}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-space-xs bg-primary-container text-on-primary px-space-md py-space-xs rounded-2xl shadow-md">
-                  <span className="material-symbols-outlined text-xl animate-spin" style={{ animationDuration: '3s' }}>
+                <div className="flex items-center gap-space-xs bg-primary-container text-on-primary px-3 sm:px-space-md py-2 sm:py-space-xs rounded-2xl shadow-md">
+                  <span className="material-symbols-outlined text-lg sm:text-xl animate-spin" style={{ animationDuration: '3s' }}>
                     timer
                   </span>
                   <div className="flex flex-col">
-                    <span className="font-label-sm text-label-sm leading-none opacity-90">Estimated ETA</span>
-                    <span className="font-title-md text-title-md font-bold leading-tight">
+                    <span className="font-label-sm text-xs sm:text-label-sm leading-none opacity-90">Estimated ETA</span>
+                    <span className="font-title-md text-sm sm:text-title-md font-bold leading-tight">
                       {formatCountdown(secondsRemaining)}
                     </span>
                   </div>
@@ -222,49 +222,49 @@ export const TrackOrder: React.FC = () => {
             </div>
 
             {/* Tray Contents & Payment Row */}
-            <div className="pt-space-md bg-surface-container-low p-space-md rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md relative z-10">
-              <div className="flex flex-wrap items-center gap-space-sm">
-                <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-semibold">
+            <div className="pt-space-md bg-surface-container-low p-3 sm:p-space-md rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md relative z-10">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-space-sm">
+                <span className="font-label-md text-xs sm:text-label-md text-on-surface-variant uppercase tracking-wider font-semibold">
                   Tray Contents:
                 </span>
                 {activeOrder.items.map((it, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-space-2xs bg-surface-container-lowest px-space-xs py-1 rounded-full shadow-sm"
+                    className="flex items-center gap-space-2xs bg-surface-container-lowest px-2 sm:px-space-xs py-0.5 sm:py-1 rounded-full shadow-sm"
                   >
                     <span className={`w-2 h-2 rounded-full ${idx % 2 === 0 ? 'bg-secondary' : 'bg-primary-container'}`}></span>
-                    <span className="font-title-md text-title-md text-on-surface font-medium">{it.name}</span>
+                    <span className="font-title-md text-xs sm:text-title-md text-on-surface font-medium">{it.name}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center gap-space-md">
-                <div className="text-right">
-                  <span className="font-label-sm text-label-sm text-on-surface-variant block">Razorpay Confirmed</span>
-                  <span className="font-headline-sm text-headline-sm text-secondary font-black">
+              <div className="flex items-center justify-between w-full md:w-auto gap-3 sm:gap-space-md pt-2 md:pt-0 border-t md:border-t-0 border-surface-container/60">
+                <div className="text-left md:text-right">
+                  <span className="font-label-sm text-xs text-on-surface-variant block">Razorpay Confirmed</span>
+                  <span className="font-headline-sm text-lg sm:text-headline-sm text-secondary font-black">
                     ₹{activeOrder.totalAmount}.00
                   </span>
                 </div>
                 <button
                   onClick={() => setIsReceiptModalOpen(true)}
-                  className="flex items-center gap-space-2xs px-space-md py-space-xs rounded-full bg-surface-container-highest text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md shadow-sm font-bold cursor-pointer"
+                  className="flex items-center gap-1.5 sm:gap-space-2xs px-3 sm:px-space-md py-1.5 sm:py-space-xs rounded-full bg-surface-container-highest text-on-surface hover:bg-surface-container transition-all font-label-md text-xs sm:text-label-md shadow-sm font-bold cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base">receipt_long</span>
+                  <span className="material-symbols-outlined text-sm sm:text-base">receipt_long</span>
                   <span>Digital Receipt</span>
                 </button>
               </div>
             </div>
           </div>
         ) : (
-          <div className="p-space-3xl bg-surface-container-lowest rounded-3xl text-center shadow-md">
-            <span className="material-symbols-outlined text-6xl text-outline mb-2">fastfood</span>
-            <h2 className="font-headline-md text-headline-md font-bold">No Active Kitchen Ticket</h2>
-            <p className="font-body-md text-body-md text-on-surface-variant mt-1 max-w-md mx-auto">
+          <div className="p-6 sm:p-space-3xl bg-surface-container-lowest rounded-3xl text-center shadow-md">
+            <span className="material-symbols-outlined text-5xl sm:text-6xl text-outline mb-2">fastfood</span>
+            <h2 className="font-headline-md text-xl sm:text-headline-md font-bold">No Active Kitchen Ticket</h2>
+            <p className="font-body-md text-sm sm:text-body-md text-on-surface-variant mt-1 max-w-md mx-auto">
               You haven't placed an order yet this lunch session. Browse the cafeteria menu to order fresh meals.
             </p>
             <Link
               to="/menu"
-              className="mt-6 inline-flex items-center gap-2 px-space-lg py-3 rounded-full bg-primary-container text-on-primary font-bold shadow-md hover:bg-primary"
+              className="mt-6 inline-flex items-center gap-2 px-space-lg py-2.5 sm:py-3 rounded-full bg-primary-container text-on-primary font-bold shadow-md hover:bg-primary"
             >
               <span>Explore Cafeteria Menu</span>
               <span className="material-symbols-outlined text-sm">arrow_forward</span>

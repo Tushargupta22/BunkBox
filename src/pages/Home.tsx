@@ -17,9 +17,9 @@ export const Home: React.FC = () => {
   const [isOfferLoading, setIsOfferLoading] = useState<boolean>(false);
   const [offerError, setOfferError] = useState<boolean>(false);
   const [topUsers, setTopUsers] = useState<LeaderboardEntry[]>([]);
-  const [popularDealItems, setPopularDealItems] = useState<MenuItem[]>([]);
-  const [ownerHighlights, setOwnerHighlights] = useState<Deal[]>([]);
+  const [highlightDeals, setHighlightDeals] = useState<Deal[]>([]);
   const [highlightSettings, setHighlightSettings] = useState<HighlightSettings | null>(null);
+  const [activeHighlightIndex, setActiveHighlightIndex] = useState<number>(0);
 
   useEffect(() => {
     const fetchData = () => {
@@ -66,21 +66,25 @@ export const Home: React.FC = () => {
         setTopUsers([]);
       });
 
-      // Today's Highlights from Owner Portal
+      // Today's Highlights from Owner Portal (Single Source of Truth)
       dealsApi.getTodaysHighlights().then(res => {
-        if (res && res.deals) {
-          setOwnerHighlights(res.deals);
+        if (res) {
+          if (res.deals) {
+            setHighlightDeals(res.deals);
+          }
+          if (res.settings) {
+            setHighlightSettings(res.settings);
+          } else if (res.highlight) {
+            setHighlightSettings(res.highlight);
+          }
         }
-        if (res && res.settings) {
-          setHighlightSettings(res.settings);
-        }
-      }).catch(() => {});
+      }).catch(() => { });
     };
 
     // Initial fetch
     fetchData();
 
-    // Auto-refresh leaderboard every 15 seconds
+    // Auto-refresh leaderboard and highlights every 15 seconds
     const refreshInterval = setInterval(() => {
       leaderboardApi.getLeaderboard('daily').then(res => {
         if (res && res.leaderboard) {
@@ -91,90 +95,18 @@ export const Home: React.FC = () => {
       }).catch(() => {
         setTopUsers([]);
       });
+
+      dealsApi.getTodaysHighlights().then(res => {
+        if (res) {
+          if (res.deals) setHighlightDeals(res.deals);
+          if (res.settings) setHighlightSettings(res.settings);
+        }
+      }).catch(() => { });
     }, 15000);
 
     return () => clearInterval(refreshInterval);
   }, [user, isAuthenticated]);
 
-  // Generate personalized "Popular Today" deal based on user preferences
-  useEffect(() => {
-    if (!menuItems || menuItems.length === 0) return;
-    
-    // Personalize deal based on user order history (from localStorage or user data)
-    const userOrderHistory = localStorage.getItem('cafeteria_recent_orders');
-    let mainItem: MenuItem | undefined;
-    let beverageItem: MenuItem | undefined;
-    
-    if (userOrderHistory && isAuthenticated) {
-      try {
-        const recentOrders = JSON.parse(userOrderHistory);
-        // Find most ordered category
-        const categoryCount: Record<string, number> = {};
-        recentOrders.forEach((order: any) => {
-          if (order.category) {
-            categoryCount[order.category] = (categoryCount[order.category] || 0) + 1;
-          }
-        });
-        
-        const favoriteCategory = Object.keys(categoryCount).sort((a, b) => categoryCount[b] - categoryCount[a])[0];
-        
-        // Find item from favorite category (excluding beverages for main item)
-        mainItem = menuItems.find(item => 
-          item.category === favoriteCategory && 
-          !item.category.toLowerCase().includes('beverage')
-        );
-      } catch (e) {
-        // Fallback to default
-      }
-    }
-    
-    // Fallback: use popular or chef special items
-    if (!mainItem) {
-      mainItem = menuItems.find(item => 
-        (item.isPopular || item.isChefSpecial) && 
-        !item.category.toLowerCase().includes('beverage')
-      ) || menuItems.find(item => 
-        !item.category.toLowerCase().includes('beverage')
-      ) || menuItems[1];
-    }
-    
-    // Find a beverage to pair with
-    beverageItem = menuItems.find(item => 
-      item.category.toLowerCase().includes('beverage') ||
-      item.name.toLowerCase().includes('coffee') ||
-      item.name.toLowerCase().includes('cold brew') ||
-      item.name.toLowerCase().includes('chai')
-    );
-    
-    // Set the deal items (rotate based on time for variety)
-    const hourOfDay = new Date().getHours();
-    if (hourOfDay >= 6 && hourOfDay < 12) {
-      // Morning: breakfast items + chai
-      const breakfastItem = menuItems.find(item => 
-        item.name.toLowerCase().includes('sandwich') ||
-        item.name.toLowerCase().includes('toast')
-      ) || mainItem;
-      const chaiItem = menuItems.find(item => item.name.toLowerCase().includes('chai')) || beverageItem;
-      setPopularDealItems([breakfastItem, chaiItem].filter(Boolean) as MenuItem[]);
-    } else if (hourOfDay >= 12 && hourOfDay < 17) {
-      // Afternoon: burger/meal + cold brew
-      const lunchItem = menuItems.find(item => 
-        item.name.toLowerCase().includes('burger') ||
-        item.category.toLowerCase().includes('meal')
-      ) || mainItem;
-      const coffeeItem = menuItems.find(item => 
-        item.name.toLowerCase().includes('cold brew') ||
-        item.name.toLowerCase().includes('coffee')
-      ) || beverageItem;
-      setPopularDealItems([lunchItem, coffeeItem].filter(Boolean) as MenuItem[]);
-    } else {
-      // Evening: snack + beverage
-      const snackItem = menuItems.find(item => 
-        item.category.toLowerCase().includes('snack')
-      ) || mainItem;
-      setPopularDealItems([snackItem, beverageItem].filter(Boolean) as MenuItem[]);
-    }
-  }, [menuItems, isAuthenticated, user]);
 
   // Recommended meals from backend or initial fallback
   const sourceItems = menuItems.length > 0 ? menuItems : INITIAL_MENU_ITEMS;
@@ -183,9 +115,9 @@ export const Home: React.FC = () => {
   const filteredRecommended = recommendedItems.filter(item => {
     if (recommendedCategory === 'beverages') {
       return item.category.includes('Beverages') ||
-             item.category.includes('Shakes') ||
-             item.category.includes('Coffee') ||
-             item.category.includes('Tea');
+        item.category.includes('Shakes') ||
+        item.category.includes('Coffee') ||
+        item.category.includes('Tea');
     }
     if (recommendedCategory === 'grill') return item.station.includes('Grill') || item.name.includes('Burger');
     if (recommendedCategory === 'healthy') return item.category.includes('Healthy') || item.category.includes('Meals');
@@ -204,17 +136,65 @@ export const Home: React.FC = () => {
     addToCart(item, 1);
   };
 
-  // Handle Popular Today Deal - Add combo items (dynamically personalized or owner highlight)
+  // Today's Highlights visibility and active resolution
+  const isSubscriber = Boolean(student?.isPlusMember || user?.subscription?.isActive);
+
+  const visibleHighlightedDeals = React.useMemo(() => {
+    return (highlightDeals || []).filter(deal => {
+      if (!deal.isActive || !deal.showInHighlights) return false;
+      if (deal.availableFor === 'both') return true;
+      if (deal.availableFor === 'subscriber') return isSubscriber;
+      if (deal.availableFor === 'normal') return !isSubscriber;
+      return true;
+    });
+  }, [highlightDeals, isSubscriber]);
+
+  const currentDeal = visibleHighlightedDeals.length > 0
+    ? visibleHighlightedDeals[Math.min(activeHighlightIndex, visibleHighlightedDeals.length - 1)]
+    : null;
+
+  const activeHighlight = currentDeal
+    ? {
+      _id: currentDeal._id,
+      name: currentDeal.title,
+      price: currentDeal.discountedPrice,
+      originalPrice: currentDeal.originalPrice,
+      discountPercentage: currentDeal.discountPercentage,
+      description: currentDeal.description || 'Special Chef Highlight Deal',
+      image: currentDeal.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
+      badge: `${currentDeal.discountPercentage}% OFF`,
+      badgeText: `${currentDeal.discountPercentage}% OFF`,
+      ctaText: 'Order Now',
+      availableFor: currentDeal.availableFor,
+      isActive: currentDeal.isActive
+    }
+    : (highlightSettings && highlightSettings.isActive !== false && highlightSettings.name)
+      ? {
+        _id: highlightSettings._id || 'today-highlight',
+        name: highlightSettings.name,
+        price: highlightSettings.price,
+        originalPrice: highlightSettings.originalPrice,
+        discountPercentage: highlightSettings.discountPercentage,
+        description: highlightSettings.description || highlightSettings.subtitle || 'Special Chef Highlight Deal',
+        image: highlightSettings.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
+        badge: highlightSettings.badge || highlightSettings.badgeText || "TODAY'S SPECIAL",
+        badgeText: highlightSettings.badge || highlightSettings.badgeText || "TODAY'S SPECIAL",
+        ctaText: highlightSettings.ctaText || 'Order Now',
+        availableFor: highlightSettings.availableFor || 'both',
+        isActive: true
+      }
+      : null;
+
+  // Handle Today's Highlight Add
   const handlePopularDealAdd = () => {
-    if (ownerHighlights.length > 0) {
-      const topDeal = ownerHighlights[0];
+    if (activeHighlight && activeHighlight.name) {
       addToCart({
-        id: topDeal._id,
-        name: topDeal.title,
-        price: topDeal.discountedPrice,
-        originalPrice: topDeal.originalPrice,
-        description: topDeal.description || 'Special Chef Highlight Deal',
-        image: topDeal.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400',
+        id: activeHighlight._id || 'today-highlight',
+        name: activeHighlight.name,
+        price: activeHighlight.price,
+        originalPrice: activeHighlight.originalPrice,
+        description: activeHighlight.description || 'Special Chef Highlight Deal',
+        image: activeHighlight.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400',
         category: 'Highlights',
         isAvailable: true,
         isVeg: true,
@@ -222,28 +202,17 @@ export const Home: React.FC = () => {
         reviewsCount: 42,
         calories: 450,
         prepTimeMinutes: 10,
-        tags: ['Highlight', `${topDeal.discountPercentage}% OFF`],
+        tags: ['Highlight', activeHighlight.badge || "TODAY'S SPECIAL"],
         counter: 'Main Station'
       } as any, 1);
-      return;
     }
-
-    // Use personalized deal items if available, otherwise fallback to default
-    const dealItems = popularDealItems.length > 0 ? popularDealItems : [sourceItems[1], sourceItems.find(item => item.category.toLowerCase().includes('beverage'))].filter(Boolean);
-    
-    // Add all items in the deal to cart
-    dealItems.forEach(item => {
-      if (item) {
-        addToCart(item, 1);
-      }
-    });
   };
 
   return (
     <div className="flex flex-col w-full">
       {/* Student Status Bar (Authenticated) or Guest Welcome Bar */}
       <section className="z-10 relative bg-surface-container-lowest shadow-sm py-space-md border-surface-container/60 border-b w-full">
-        <div className="mx-auto px-gutter-desktop max-w-container-max">
+        <div className="mx-auto px-gutter-mobile sm:px-gutter-desktop max-w-container-max">
           {isAuthenticated ? (
             <div className="flex lg:flex-row flex-col lg:justify-between lg:items-center gap-space-md">
               {/* Left: Student identity & major */}
@@ -258,7 +227,7 @@ export const Home: React.FC = () => {
                   </div>
                   <span className="right-0 bottom-0 bg-secondary-fixed absolute rounded-full ring-2 ring-surface-container-lowest w-3.5 h-3.5"></span>
                 </div>
-                <div className="flex flex-col gap-0.5">
+                <div className="flex flex-col gap-0.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-space-xs">
                     <h1 className="font-headline-sm text-headline-sm text-on-surface leading-tight">
                       Good Morning, {student.name.split(' ')[0]} 👋
@@ -267,7 +236,7 @@ export const Home: React.FC = () => {
                       {student.department}, {student.year}
                     </span>
                   </div>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant">
+                  <p className="font-body-sm text-body-sm text-on-surface-variant truncate">
                     {student.hall} • Student ID #{student.studentId}
                   </p>
                 </div>
@@ -290,7 +259,6 @@ export const Home: React.FC = () => {
                     <span className="text-[10px] text-on-surface-variant leading-none">
                       {student.isPlusMember ? (student.plusExpiry ? `Valid till ${student.plusExpiry}` : 'Member Active') : 'Upgrade for Dining Club'}
                     </span>
-
                   </div>
                 </Link>
 
@@ -374,7 +342,7 @@ export const Home: React.FC = () => {
         <div className="top-1/4 -left-20 bg-primary-fixed/20 absolute blur-3xl rounded-full w-96 h-96 pointer-events-none"></div>
         <div className="right-10 bottom-0 absolute bg-secondary-container/20 blur-3xl rounded-full w-80 h-80 pointer-events-none"></div>
 
-        <div className="z-10 relative mx-auto px-gutter-desktop max-w-container-max">
+        <div className="z-10 relative mx-auto px-gutter-mobile sm:px-gutter-desktop max-w-container-max">
           <div className="items-center gap-space-xl grid grid-cols-1 lg:grid-cols-12">
             {/* Left Content */}
             <div className="z-10 flex flex-col space-y-space-md lg:col-span-6">
@@ -389,7 +357,7 @@ export const Home: React.FC = () => {
                 </span>
               </div>
 
-              <h2 className="pb-space-2xs font-display-hero text-display-hero text-on-surface leading-tight tracking-tight">
+              <h2 className="pb-space-2xs font-display-hero text-display-hero-mobile md:text-display-hero text-on-surface leading-tight tracking-tight">
                 Your Campus Food, <br className="hidden sm:inline" />
                 <span className="bg-clip-text bg-gradient-to-r from-primary to-primary-container text-transparent">
                   Smarter.
@@ -419,27 +387,27 @@ export const Home: React.FC = () => {
               </div>
 
               {/* Micro Metric Highlights */}
-              <div className="gap-space-sm grid grid-cols-3 pt-space-sm max-w-lg">
-                <div className="flex flex-col bg-surface-container-lowest shadow-sm p-space-sm border border-surface-container/50 rounded-xl">
+              <div className="gap-space-xs sm:gap-space-sm grid grid-cols-3 pt-space-sm max-w-lg">
+                <div className="flex flex-col bg-surface-container-lowest shadow-sm p-2 sm:p-space-sm border border-surface-container/50 rounded-xl">
                   <div className="flex items-center gap-1 text-primary">
-                    <span className="text-lg material-symbols-outlined">bolt</span>
-                    <span className="font-headline-sm font-bold text-headline-sm">8-12m</span>
+                    <span className="text-base sm:text-lg material-symbols-outlined">bolt</span>
+                    <span className="font-headline-sm font-bold text-base sm:text-headline-sm">8-12m</span>
                   </div>
-                  <span className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">Avg Pickup Time</span>
+                  <span className="mt-0.5 font-body-sm text-[11px] sm:text-body-sm text-on-surface-variant">Avg Pickup</span>
                 </div>
-                <div className="flex flex-col bg-surface-container-lowest shadow-sm p-space-sm border border-surface-container/50 rounded-xl">
+                <div className="flex flex-col bg-surface-container-lowest shadow-sm p-2 sm:p-space-sm border border-surface-container/50 rounded-xl">
                   <div className="flex items-center gap-1 text-amber-500">
-                    <span className="text-lg material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="font-headline-sm font-bold text-headline-sm">4.8</span>
+                    <span className="text-base sm:text-lg material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                    <span className="font-headline-sm font-bold text-base sm:text-headline-sm">4.8</span>
                   </div>
-                  <span className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">Campus Rating</span>
+                  <span className="mt-0.5 font-body-sm text-[11px] sm:text-body-sm text-on-surface-variant">Campus Rating</span>
                 </div>
-                <div className="flex flex-col bg-surface-container-lowest shadow-sm p-space-sm border border-surface-container/50 rounded-xl">
+                <div className="flex flex-col bg-surface-container-lowest shadow-sm p-2 sm:p-space-sm border border-surface-container/50 rounded-xl">
                   <div className="flex items-center gap-1 text-secondary">
-                    <span className="text-lg material-symbols-outlined">savings</span>
-                    <span className="font-headline-sm font-bold text-headline-sm">10%</span>
+                    <span className="text-base sm:text-lg material-symbols-outlined">savings</span>
+                    <span className="font-headline-sm font-bold text-base sm:text-headline-sm">10%</span>
                   </div>
-                  <span className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">Back in Coins</span>
+                  <span className="mt-0.5 font-body-sm text-[11px] sm:text-body-sm text-on-surface-variant">Back in Coins</span>
                 </div>
               </div>
             </div>
@@ -453,17 +421,16 @@ export const Home: React.FC = () => {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
                 <div
-                  className={`absolute inset-0 bg-gradient-to-t from-on-surface/80 via-transparent to-transparent transition-opacity duration-300 ${
-                    highlightSettings && !highlightSettings.overlayEnabled
+                  className={`absolute inset-0 bg-gradient-to-t from-on-surface/80 via-transparent to-transparent transition-opacity duration-300 ${highlightSettings && !highlightSettings.overlayEnabled
                       ? 'opacity-0'
                       : highlightSettings?.overlayIntensity === 'light'
-                      ? 'opacity-40'
-                      : highlightSettings?.overlayIntensity === 'dark'
-                      ? 'opacity-90'
-                      : highlightSettings?.overlayIntensity === 'strong'
-                      ? 'opacity-100'
-                      : 'opacity-80'
-                  }`}
+                        ? 'opacity-40'
+                        : highlightSettings?.overlayIntensity === 'dark'
+                          ? 'opacity-90'
+                          : highlightSettings?.overlayIntensity === 'strong'
+                            ? 'opacity-100'
+                            : 'opacity-80'
+                    }`}
                 ></div>
 
                 {/* Overlaid chips */}
@@ -477,30 +444,30 @@ export const Home: React.FC = () => {
                 </div>
 
                 {/* Bottom Floating Tray Card */}
-                <div className="bottom-4 z-20 absolute inset-x-4 flex justify-between items-center bg-surface-container-lowest/95 shadow-lg backdrop-blur-md p-space-sm rounded-2xl">
-                  <div className="flex items-center gap-space-sm">
-                    <div className="bg-primary-fixed flex justify-center items-center rounded-xl w-10 h-10 font-bold text-primary text-xl shrink-0">
+                <div className="bottom-2 sm:bottom-4 z-20 absolute inset-x-2 sm:inset-x-4 flex justify-between items-center bg-surface-container-lowest/95 shadow-lg backdrop-blur-md p-2.5 sm:p-space-sm rounded-xl sm:rounded-2xl">
+                  <div className="flex items-center gap-2 sm:gap-space-sm min-w-0">
+                    <div className="bg-primary-fixed flex justify-center items-center rounded-xl w-9 sm:w-10 h-9 sm:h-10 font-bold text-primary text-lg sm:text-xl shrink-0">
                       🍔
                     </div>
-                    <div>
-                      <h3 className="font-title-md font-bold text-on-surface text-title-md leading-snug">
+                    <div className="min-w-0">
+                      <h3 className="font-title-md font-bold text-on-surface text-sm sm:text-title-md leading-snug truncate">
                         {sourceItems[0]?.name || 'The Quad Smash Platter'}
                       </h3>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant">
+                      <p className="hidden sm:block font-body-sm text-body-sm text-on-surface-variant truncate">
                         {sourceItems[0]?.description?.substring(0, 40) || 'Smash Double + Crispy Fries + Shake'}...
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-space-xs shrink-0">
+                  <div className="flex items-center gap-space-xs shrink-0 pl-1">
                     <div className="flex flex-col items-end">
-                      <span className="font-label-sm font-bold text-label-sm text-secondary">🪙 10 pts/₹100</span>
-                      <span className="font-title-lg font-bold text-primary text-title-lg">
+                      <span className="font-label-sm font-bold text-[10px] sm:text-label-sm text-secondary">🪙 10 pts/₹100</span>
+                      <span className="font-title-lg font-bold text-primary text-base sm:text-title-lg">
                         ₹{sourceItems[0]?.price || 160}
                       </span>
                     </div>
                     <button
                       onClick={() => sourceItems[0] && handleQuickAdd(sourceItems[0])}
-                      className="flex justify-center items-center bg-primary-container hover:bg-primary shadow-sm rounded-full w-9 h-9 text-on-primary active:scale-95 transition-colors cursor-pointer"
+                      className="flex justify-center items-center bg-primary-container hover:bg-primary shadow-sm rounded-full w-8 sm:w-9 h-8 sm:h-9 text-on-primary active:scale-95 transition-colors cursor-pointer shrink-0"
                     >
                       <span className="text-base material-symbols-outlined">add</span>
                     </button>
@@ -514,18 +481,18 @@ export const Home: React.FC = () => {
 
       {/* Live Cafeteria Counter Rush Status */}
       <section className="bg-surface-container-low py-space-lg w-full">
-        <div className="mx-auto px-gutter-desktop max-w-container-max">
-          <div className="flex md:flex-row flex-col justify-between items-stretch md:items-center gap-space-lg bg-surface-container-lowest shadow-sm p-space-lg border border-surface-container/60 rounded-3xl">
-            <div className="flex items-center gap-space-md min-w-max">
-              <div className="flex justify-center items-center bg-surface-container-high rounded-2xl w-12 h-12 text-on-surface">
+        <div className="mx-auto px-gutter-mobile sm:px-gutter-desktop max-w-container-max">
+          <div className="flex md:flex-row flex-col justify-between items-stretch md:items-center gap-space-md sm:gap-space-lg bg-surface-container-lowest shadow-sm p-4 sm:p-space-lg border border-surface-container/60 rounded-2xl sm:rounded-3xl">
+            <div className="flex items-center gap-space-md min-w-0 sm:min-w-max">
+              <div className="flex justify-center items-center bg-surface-container-high rounded-2xl w-12 h-12 text-on-surface shrink-0">
                 <span className="text-primary text-2xl material-symbols-outlined">microwave</span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-space-2xs">
-                  <span className="font-title-lg font-bold text-on-surface text-title-lg">Live Counter Rush Status</span>
-                  <span className="inline-block bg-secondary rounded-full w-2 h-2 animate-ping"></span>
+                  <span className="font-title-lg font-bold text-on-surface text-title-lg truncate">Live Counter Rush Status</span>
+                  <span className="inline-block bg-secondary rounded-full w-2 h-2 animate-ping shrink-0"></span>
                 </div>
-                <p className="font-body-sm text-body-sm text-on-surface-variant">Real-time camera queue estimation at North Hall</p>
+                <p className="font-body-sm text-body-sm text-on-surface-variant truncate">Real-time camera queue estimation at North Hall</p>
               </div>
             </div>
 
@@ -542,9 +509,8 @@ export const Home: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  <span className={`px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-bold ${
-                    counter.colorClass === 'secondary' ? 'bg-secondary-container text-on-secondary-container' : 'bg-primary-fixed text-on-primary-fixed-variant'
-                  }`}>
+                  <span className={`px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-bold ${counter.colorClass === 'secondary' ? 'bg-secondary-container text-on-secondary-container' : 'bg-primary-fixed text-on-primary-fixed-variant'
+                    }`}>
                     {counter.waitMinutes} min wait
                   </span>
                 </div>
@@ -556,7 +522,7 @@ export const Home: React.FC = () => {
 
       {/* Today's Highlights Grid (4 Interactive Cards) */}
       <section className="py-space-2xl w-full" id="highlights">
-        <div className="mx-auto px-gutter-desktop max-w-container-max">
+        <div className="mx-auto px-gutter-mobile sm:px-gutter-desktop max-w-container-max">
           <div className="flex md:flex-row flex-col justify-between md:items-end gap-space-xs mb-space-lg">
             <div>
               <span className="font-label-md font-bold text-label-md text-primary uppercase tracking-widest">
@@ -572,60 +538,97 @@ export const Home: React.FC = () => {
           </div>
 
           <div className="gap-space-md grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
-            {/* Card 1: Popular Today / Owner Highlight Deal */}
-            <div className="group flex flex-col justify-between bg-surface-container-lowest shadow-sm hover:shadow-xl p-space-md border border-surface-container/60 rounded-3xl transition-all duration-300">
-              <div>
-                <div className="flex justify-between items-center mb-space-sm">
-                  <span className="bg-primary-fixed flex items-center gap-1 px-space-xs py-0.5 rounded-full font-label-sm font-bold text-label-sm text-primary">
-                    🔥 {ownerHighlights.length > 0 ? (highlightSettings?.badgeText || 'Today’s Highlight') : 'Popular Today'}
-                  </span>
-                  <span className="flex items-center gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
-                    <span className="text-secondary text-xs material-symbols-outlined">sync</span> Live
-                  </span>
-                </div>
-                <div className="relative mb-space-sm rounded-2xl w-full h-36 overflow-hidden">
-                  <img
-                    src={
-                      ownerHighlights[0]?.image ||
-                      'https://lh3.googleusercontent.com/aida-public/AB6AXuCF9JFlz8t5HmXqBACQMPWqe3OD_IgG9pPYqIBQjppht1KQyrheOuhSZHagXv9j3cYRoaSWfgcWJVhqEiJoAbytsAgWgfLyOGEVXCdaAfgOZHt2dujlhFOojyCysP4dfsaeMUnCvOmJ_yL8heBcj_m60z7e_IQCAtq41nmUc9_2iIkVXI_grVWzLL-JDWWpsCEKLt5GQ-QrCs4V9uTRDqdiYzA0olYquIz6L38ZaTSUyA8USM3j9tAo'
-                    }
-                    alt={ownerHighlights[0]?.title || 'Smash burger combo'}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="bottom-2 left-2 absolute flex items-center gap-1 bg-on-surface/75 backdrop-blur-sm px-space-xs py-0.5 rounded-md font-medium text-[11px] text-surface">
-                    <span className="bg-secondary-fixed rounded-full w-1.5 h-1.5"></span>
-                    {ownerHighlights.length > 0
-                      ? `${ownerHighlights[0].discountPercentage}% OFF campus deal`
-                      : 'Ordered 42 times this lunch'}
-                  </div>
-                </div>
-                <h4 className="font-title-lg font-bold text-on-surface text-title-lg leading-snug">
-                  {ownerHighlights[0]?.title ||
-                    `${popularDealItems[0]?.name || sourceItems[1]?.name || 'Smash Burger'} + ${popularDealItems[1]?.name || 'Cold Brew'} Combo`}
-                </h4>
-                <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant">
-                  {ownerHighlights[0]?.description ||
-                    `${popularDealItems[0]?.description || sourceItems[1]?.description || 'Delicious meal'} paired with ${popularDealItems[1]?.name?.toLowerCase() || 'refreshing beverage'}. Complete meal deal!`}
-                </p>
-              </div>
-              <div className="flex justify-between items-center mt-space-sm pt-space-md">
+            {/* Card 1: Today's Highlight from Owner Portal */}
+            {activeHighlight && activeHighlight.name ? (
+              <div className="group flex flex-col justify-between bg-surface-container-lowest shadow-sm hover:shadow-xl p-space-md border border-surface-container/60 rounded-3xl transition-all duration-300">
                 <div>
-                  <span className="font-title-lg font-bold text-primary text-title-lg">
-                    ₹{ownerHighlights[0]?.discountedPrice ?? ((popularDealItems[0]?.price || sourceItems[1]?.price || 60) + (popularDealItems[1]?.price || 80))}
-                  </span>
-                  <span className="ml-1 font-body-sm text-body-sm text-on-surface-variant line-through">
-                    ₹{ownerHighlights[0]?.originalPrice ?? ((popularDealItems[0]?.originalPrice || popularDealItems[0]?.price || sourceItems[1]?.price || 75) + (popularDealItems[1]?.originalPrice || popularDealItems[1]?.price || 95))}
-                  </span>
+                  <div className="flex justify-between items-center mb-space-sm">
+                    <span className="bg-primary-fixed flex items-center gap-1 px-space-xs py-0.5 rounded-full font-label-sm font-bold text-label-sm text-primary">
+                      🔥 {activeHighlight.badge || "TODAY'S SPECIAL"}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {visibleHighlightedDeals.length > 1 && (
+                        <div className="flex items-center gap-1 bg-surface-container px-1.5 py-0.5 rounded-full text-[10px] font-bold text-on-surface-variant">
+                          <span>{activeHighlightIndex + 1}/{visibleHighlightedDeals.length}</span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveHighlightIndex(prev => (prev + 1) % visibleHighlightedDeals.length);
+                            }}
+                            className="hover:text-primary cursor-pointer flex items-center"
+                            title="Next highlight"
+                          >
+                            <span className="material-symbols-outlined text-xs">chevron_right</span>
+                          </button>
+                        </div>
+                      )}
+                      <span className="flex items-center gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+                        <span className="text-secondary text-xs material-symbols-outlined">sync</span> Live
+                      </span>
+                    </div>
+                  </div>
+                  <div className="relative mb-space-sm rounded-2xl w-full h-36 overflow-hidden">
+                    <img
+                      src={
+                        activeHighlight.image ||
+                        'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800'
+                      }
+                      alt={activeHighlight.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="bottom-2 left-2 absolute flex items-center gap-1 bg-on-surface/75 backdrop-blur-sm px-space-xs py-0.5 rounded-md font-medium text-[11px] text-surface">
+                      <span className="bg-secondary-fixed rounded-full w-1.5 h-1.5"></span>
+                      Today's Campus Highlight
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <h4 className="font-title-lg font-bold text-on-surface text-title-lg leading-snug">
+                      {activeHighlight.name}
+                    </h4>
+                    {activeHighlight.availableFor === 'subscriber' && (
+                      <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.5 rounded">
+                        Members Only
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+                    {activeHighlight.description}
+                  </p>
                 </div>
-                <button
-                  onClick={handlePopularDealAdd}
-                  className="flex items-center gap-1 bg-primary-container hover:bg-primary px-space-sm py-space-xs rounded-full font-label-md font-bold text-label-md text-on-primary active:scale-95 transition-colors cursor-pointer"
-                >
-                  <span>{highlightSettings?.ctaText || 'Quick Add'}</span>
-                  <span className="text-sm material-symbols-outlined">add</span>
-                </button>
+                <div className="flex justify-between items-center mt-space-sm pt-space-md">
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
+                    <span className="font-title-lg font-bold text-primary text-title-lg">
+                      ₹{activeHighlight.price}
+                    </span>
+                    {activeHighlight.originalPrice && activeHighlight.originalPrice > activeHighlight.price && (
+                      <>
+                        <span className="line-through font-body-sm text-body-sm text-on-surface-variant">
+                          ₹{activeHighlight.originalPrice}
+                        </span>
+                        {activeHighlight.discountPercentage && activeHighlight.discountPercentage > 0 && (
+                          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+                            {activeHighlight.discountPercentage}% OFF
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <button
+                    onClick={handlePopularDealAdd}
+                    className="flex items-center gap-1 bg-primary-container hover:bg-primary px-space-sm py-space-xs rounded-full font-label-md font-bold text-label-md text-on-primary active:scale-95 transition-colors cursor-pointer"
+                  >
+                    <span>{activeHighlight.ctaText || 'Order Now'}</span>
+                    <span className="text-sm material-symbols-outlined">add</span>
+                  </button>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="group flex flex-col justify-center items-center bg-surface-container-lowest shadow-sm p-space-md border border-surface-container/60 rounded-3xl min-h-[300px] text-center">
+                <span className="material-symbols-outlined text-4xl text-on-surface-variant/40 mb-2">auto_awesome</span>
+                <p className="font-body-md font-medium text-on-surface-variant">No highlight available today.</p>
+              </div>
+            )}
 
             {/* Card 2: Personalized Offer */}
             <div className="from-primary-fixed/30 relative flex flex-col justify-between bg-gradient-to-br via-surface-container-lowest to-surface-container-lowest shadow-sm hover:shadow-xl p-space-md border border-surface-container/60 rounded-3xl overflow-hidden transition-all duration-300">
@@ -648,22 +651,22 @@ export const Home: React.FC = () => {
                       (personalizedOffer?.targetAudience === 'frequent_coffee'
                         ? '☕'
                         : personalizedOffer?.targetAudience === 'subscribers'
-                        ? '⭐'
-                        : personalizedOffer?.targetAudience === 'frequent_burgers'
-                        ? '🍔'
-                        : personalizedOffer?.targetAudience === 'frequent_chai'
-                        ? '🍵'
-                        : personalizedOffer?.targetAudience === 'new_users'
-                        ? '🎉'
-                        : '🍟')
+                          ? '⭐'
+                          : personalizedOffer?.targetAudience === 'frequent_burgers'
+                            ? '🍔'
+                            : personalizedOffer?.targetAudience === 'frequent_chai'
+                              ? '🍵'
+                              : personalizedOffer?.targetAudience === 'new_users'
+                                ? '🎉'
+                                : '🍟')
                     )}
                   </div>
                   <span className="font-label-sm font-medium text-label-sm text-on-surface-variant">
                     {isOfferLoading
                       ? 'Analyzing Taste Profile'
                       : offerError
-                      ? 'Campus Perks'
-                      : personalizedOffer?.badgeText ||
+                        ? 'Campus Perks'
+                        : personalizedOffer?.badgeText ||
                         (personalizedOffer?.targetAudience === 'new_users'
                           ? 'New Student Welcome'
                           : 'Personal Perk')}
@@ -672,20 +675,20 @@ export const Home: React.FC = () => {
                     {isOfferLoading
                       ? 'Loading personalized offer...'
                       : offerError
-                      ? 'Unable to load personalized offers'
-                      : personalizedOffer
-                      ? personalizedOffer.title
-                      : 'No personalized offer available'}
+                        ? 'Unable to load personalized offers'
+                        : personalizedOffer
+                          ? personalizedOffer.title
+                          : 'No personalized offer available'}
                   </span>
                 </div>
                 <h4 className="font-title-lg font-bold text-on-surface text-title-lg leading-snug">
                   {isOfferLoading
                     ? 'Checking your real cafeteria order history...'
                     : offerError
-                    ? 'Please refresh or check your connection.'
-                    : personalizedOffer
-                    ? personalizedOffer.description
-                    : 'Order your favourite meal to unlock perks.'}
+                      ? 'Please refresh or check your connection.'
+                      : personalizedOffer
+                        ? personalizedOffer.description
+                        : 'Order your favourite meal to unlock perks.'}
                 </h4>
                 <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant">
                   {personalizedOffer?.recommendationReason ||
@@ -738,14 +741,12 @@ export const Home: React.FC = () => {
                     topUsers.map(u => (
                       <div
                         key={u.rank}
-                        className={`flex items-center justify-between p-space-xs rounded-xl ${
-                          u.isCurrentUser ? 'bg-amber-50/80 border border-amber-200/50' : 'bg-surface-container-low'
-                        }`}
+                        className={`flex items-center justify-between p-space-xs rounded-xl ${u.isCurrentUser ? 'bg-amber-50/80 border border-amber-200/50' : 'bg-surface-container-low'
+                          }`}
                       >
                         <div className="flex items-center gap-space-xs">
-                          <span className={`w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center ${
-                            u.rank === 1 ? 'bg-amber-400 text-amber-950' : u.rank === 2 ? 'bg-slate-200 text-slate-700' : 'bg-amber-700/20 text-amber-900'
-                          }`}>
+                          <span className={`w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center ${u.rank === 1 ? 'bg-amber-400 text-amber-950' : u.rank === 2 ? 'bg-slate-200 text-slate-700' : 'bg-amber-700/20 text-amber-900'
+                            }`}>
                             {u.rank}
                           </span>
                           <div className="flex flex-col">
@@ -828,7 +829,7 @@ export const Home: React.FC = () => {
 
       {/* Recommended For You & One-Click Re-Order */}
       <section className="bg-surface-container-low py-space-xl w-full" id="menu">
-        <div className="mx-auto px-gutter-desktop max-w-container-max">
+        <div className="mx-auto px-gutter-mobile sm:px-gutter-desktop max-w-container-max">
           <div className="flex md:flex-row flex-col justify-between md:items-end gap-space-sm mb-space-lg">
             <div>
               <div className="flex items-center gap-space-xs mb-1 font-label-md font-bold text-label-md text-primary uppercase tracking-wider">
@@ -845,41 +846,37 @@ export const Home: React.FC = () => {
             <div className="flex items-center gap-space-xs pb-1 overflow-x-auto">
               <button
                 onClick={() => setRecommendedCategory('all')}
-                className={`px-space-sm py-space-2xs rounded-full font-label-md text-label-md shrink-0 transition-colors ${
-                  recommendedCategory === 'all'
+                className={`px-space-sm py-space-2xs rounded-full font-label-md text-label-md shrink-0 transition-colors ${recommendedCategory === 'all'
                     ? 'bg-on-surface text-surface font-bold'
                     : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
-                }`}
+                  }`}
               >
                 All For You
               </button>
               <button
                 onClick={() => setRecommendedCategory('beverages')}
-                className={`px-space-sm py-space-2xs rounded-full font-label-md text-label-md shrink-0 transition-colors ${
-                  recommendedCategory === 'beverages'
+                className={`px-space-sm py-space-2xs rounded-full font-label-md text-label-md shrink-0 transition-colors ${recommendedCategory === 'beverages'
                     ? 'bg-on-surface text-surface font-bold'
                     : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
-                }`}
+                  }`}
               >
                 Beverages &amp; Shakes
               </button>
               <button
                 onClick={() => setRecommendedCategory('grill')}
-                className={`px-space-sm py-space-2xs rounded-full font-label-md text-label-md shrink-0 transition-colors ${
-                  recommendedCategory === 'grill'
+                className={`px-space-sm py-space-2xs rounded-full font-label-md text-label-md shrink-0 transition-colors ${recommendedCategory === 'grill'
                     ? 'bg-on-surface text-surface font-bold'
                     : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
-                }`}
+                  }`}
               >
                 Grill &amp; Burgers
               </button>
               <button
                 onClick={() => setRecommendedCategory('healthy')}
-                className={`px-space-sm py-space-2xs rounded-full font-label-md text-label-md shrink-0 transition-colors ${
-                  recommendedCategory === 'healthy'
+                className={`px-space-sm py-space-2xs rounded-full font-label-md text-label-md shrink-0 transition-colors ${recommendedCategory === 'healthy'
                     ? 'bg-on-surface text-surface font-bold'
                     : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
-                }`}
+                  }`}
               >
                 Healthy Bowls
               </button>
@@ -944,28 +941,28 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Floating Order Assistant Bar (Bottom Fixed Assistant) */}
-      <div className="bottom-6 z-40 sticky mx-auto px-gutter-desktop w-full max-w-xl pointer-events-none">
-        <div className="flex justify-between items-center gap-space-sm bg-on-surface/90 shadow-2xl backdrop-blur-xl p-space-sm rounded-full text-surface pointer-events-auto">
-          <div className="flex items-center gap-space-sm pl-space-xs">
-            <div className="flex justify-center items-center bg-primary-container rounded-full w-10 h-10 font-bold text-on-primary">
-              <span className="text-xl material-symbols-outlined">shopping_cart</span>
+      <div className="bottom-4 sm:bottom-6 z-40 sticky mx-auto px-3 sm:px-gutter-desktop w-full max-w-xl pointer-events-none">
+        <div className="flex justify-between items-center gap-2 sm:gap-space-sm bg-on-surface/90 shadow-2xl backdrop-blur-xl p-2 sm:p-space-sm rounded-2xl sm:rounded-full text-surface pointer-events-auto">
+          <div className="flex items-center gap-2 sm:gap-space-sm pl-1 sm:pl-space-xs min-w-0">
+            <div className="flex justify-center items-center bg-primary-container rounded-full w-9 sm:w-10 h-9 sm:h-10 font-bold text-on-primary shrink-0">
+              <span className="text-lg sm:text-xl material-symbols-outlined">shopping_cart</span>
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="font-title-md font-bold text-surface text-title-md">
-                  {itemCount} items selected
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-title-md font-bold text-surface text-sm sm:text-title-md truncate">
+                  {itemCount} {itemCount === 1 ? 'item' : 'items'}
                 </span>
                 <span className="text-surface-dim text-xs">•</span>
-                <span className="text-secondary-fixed font-label-md text-label-md">₹{total} total</span>
+                <span className="text-secondary-fixed font-label-md text-xs sm:text-label-md font-bold">₹{total} total</span>
               </div>
-              <span className="font-body-sm text-body-sm text-surface-dim text-xs">
+              <span className="hidden sm:inline font-body-sm text-body-sm text-surface-dim text-xs truncate">
                 Ready in approx 8 mins at Counter A &amp; B
               </span>
             </div>
           </div>
           <button
             onClick={() => setIsCartDrawerOpen(true)}
-            className="flex items-center gap-1 bg-primary-container hover:bg-primary shadow-md px-space-md rounded-full h-10 font-label-md font-bold text-label-md text-on-primary transition-all cursor-pointer shrink-0"
+            className="flex items-center gap-1 bg-primary-container hover:bg-primary shadow-md px-3 sm:px-space-md rounded-full h-9 sm:h-10 font-label-md font-bold text-xs sm:text-label-md text-on-primary transition-all cursor-pointer shrink-0"
           >
             <span>Review Tray</span>
             <span className="text-sm material-symbols-outlined">arrow_forward</span>

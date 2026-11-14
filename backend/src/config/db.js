@@ -25,9 +25,33 @@ export const connectDB = async () => {
       }
     }
 
-    const dbDir = path.resolve(process.env.DB_PATH || './.data/db');
+    const candidatePaths = [
+      process.env.DB_PATH,
+      './backend/.data/db',
+      './.data/db'
+    ].filter(Boolean);
+
+    let dbDir = null;
+    for (const p of candidatePaths) {
+      const resolved = path.resolve(p);
+      if (fs.existsSync(resolved)) {
+        dbDir = resolved;
+        break;
+      }
+    }
+    if (!dbDir) {
+      dbDir = path.resolve(process.env.DB_PATH || './backend/.data/db');
+    }
     if (!fs.existsSync(dbDir)) {
       fs.mkdirSync(dbDir, { recursive: true });
+    }
+
+    // Clean up stale lock file if left over
+    const lockFile = path.join(dbDir, 'mongod.lock');
+    if (fs.existsSync(lockFile)) {
+      try {
+        fs.unlinkSync(lockFile);
+      } catch (_) {}
     }
 
     console.log(`[DB] Initializing Persistent MongoDB Server at ${dbDir}...`);
@@ -35,6 +59,9 @@ export const connectDB = async () => {
       instance: {
         dbPath: dbDir,
         storageEngine: 'wiredTiger'
+      },
+      spawn: {
+        timeout: 60000
       }
     });
     const memoryUri = memoryServerInstance.getUri();

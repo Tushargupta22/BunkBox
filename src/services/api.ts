@@ -1,6 +1,13 @@
 const isBrowser = typeof window !== 'undefined';
 const isLocalhost = isBrowser && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-const API_BASE_URL = import.meta.env.VITE_API_URL || (!isLocalhost && isBrowser ? '/api' : 'http://localhost:5000/api');
+const API_BASE_URL = (() => {
+  if (isBrowser && !isLocalhost) {
+    const envUrl = import.meta.env.VITE_API_URL;
+    if (envUrl && envUrl.startsWith('https://')) return envUrl;
+    return '/api';
+  }
+  return import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+})();
 
 export class ApiError extends Error {
   status: number;
@@ -18,7 +25,7 @@ export class ApiError extends Error {
 const TOKEN_KEY = 'cafetarea_token';
 
 export const getAuthToken = (): string | null => {
-  return localStorage.getItem(TOKEN_KEY);
+  return localStorage.getItem(TOKEN_KEY) || localStorage.getItem(OWNER_TOKEN_KEY);
 };
 
 export const setAuthToken = (token: string | null) => {
@@ -130,7 +137,7 @@ export interface BackendUser {
   name: string;
   shortName?: string;
   email: string;
-  role: 'user' | 'student' | 'admin';
+  role: 'user' | 'student' | 'admin' | 'owner';
   phone?: string;
   profileImage?: string;
   department?: string;
@@ -555,13 +562,24 @@ export interface Reward {
 
 export interface HighlightSettings {
   _id?: string;
+  name?: string;
+  itemName?: string;
+  title?: string;
+  description?: string;
+  price: number;
+  originalPrice?: number;
+  discountPercentage?: number;
+  availableFor?: 'normal' | 'subscriber' | 'both';
+  badge?: string;
+  badgeText: string;
+  ctaText: string;
+  image?: string;
   overlayEnabled: boolean;
   overlayIntensity: 'light' | 'medium' | 'dark' | 'strong';
   heading: string;
   subtitle: string;
-  badgeText: string;
-  ctaText: string;
   backgroundImage?: string;
+  isActive?: boolean;
 }
 
 export interface OwnerCoupon {
@@ -690,12 +708,12 @@ export const ownerApi = {
       method: 'DELETE'
     }),
 
-  // Highlight Appearance Settings
+  // Highlight Appearance & Item Settings
   getHighlightSettings: () =>
-    ownerRequest<{ success: boolean; settings: HighlightSettings }>('/owner/highlights/settings'),
+    ownerRequest<{ success: boolean; settings: HighlightSettings; highlight?: HighlightSettings }>('/owner/highlights/settings'),
 
   updateHighlightSettings: (settings: Partial<HighlightSettings>) =>
-    ownerRequest<{ success: boolean; message: string; settings: HighlightSettings }>('/owner/highlights/settings', {
+    ownerRequest<{ success: boolean; message: string; settings: HighlightSettings; highlight?: HighlightSettings }>('/owner/highlights/settings', {
       method: 'PUT',
       body: JSON.stringify(settings)
     }),
@@ -710,7 +728,10 @@ export const ownerApi = {
 
 export const dealsApi = {
   getTodaysHighlights: () =>
-    request<{ success: boolean; count: number; deals: Deal[]; settings: HighlightSettings }>('/deals/todays-highlights'),
+    request<{ success: boolean; count: number; deals: Deal[]; settings: HighlightSettings; highlight?: HighlightSettings }>('/deals/todays-highlights'),
+
+  getHighlightToday: () =>
+    request<{ success: boolean; highlight: HighlightSettings; settings: HighlightSettings }>('/highlights/today'),
 
   getActiveDeals: () =>
     request<{ success: boolean; count: number; deals: Deal[] }>('/deals'),
@@ -719,6 +740,6 @@ export const dealsApi = {
     request<{ success: boolean; count: number; rewards: Reward[] }>('/rewards/active'),
 
   getHighlightSettings: () =>
-    request<{ success: boolean; settings: HighlightSettings }>('/highlights/settings')
+    request<{ success: boolean; settings: HighlightSettings; highlight?: HighlightSettings }>('/highlights/settings')
 };
 

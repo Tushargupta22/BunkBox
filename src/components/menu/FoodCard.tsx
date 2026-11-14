@@ -69,7 +69,7 @@ export const FoodCard: React.FC<FoodCardProps> = ({ item }) => {
       </div>
 
       {/* Card Content Details */}
-      <div className="flex flex-col flex-1 p-space-md justify-between">
+      <div className="flex flex-col flex-1 p-3.5 sm:p-space-md justify-between">
         <div>
           <div className="flex items-center justify-between gap-space-xs mb-1">
             <h3 className="font-title-lg text-title-lg text-on-surface group-hover:text-primary transition-colors">

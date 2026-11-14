@@ -212,39 +212,39 @@ export const RewardsPlus: React.FC = () => {
 
   return (
     <div className="bg-surface w-full min-h-screen">
-      <div className="space-y-space-2xl mx-auto px-gutter-desktop py-space-xl w-full max-w-container-max">
+      <div className="space-y-space-xl sm:space-y-space-2xl mx-auto px-gutter-mobile sm:px-gutter-desktop py-6 sm:py-space-xl w-full max-w-container-max">
         {/* Header Hero Banner */}
-        <div className="flex md:flex-row flex-col justify-between items-center gap-space-md bg-gradient-to-r from-tertiary/15 via-primary-container/10 to-secondary-container/15 p-space-lg border border-surface-container/60 rounded-3xl">
+        <div className="flex md:flex-row flex-col justify-between items-start md:items-center gap-space-md bg-gradient-to-r from-tertiary/15 via-primary-container/10 to-secondary-container/15 p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl">
           <div>
-            <div className="flex items-center gap-space-xs mb-1">
-              <span className={`px-space-xs py-0.5 rounded-full font-label-sm text-label-sm font-bold ${
+            <div className="flex flex-wrap items-center gap-space-xs mb-1">
+              <span className={`px-space-xs py-0.5 rounded-full font-label-sm text-xs sm:text-label-sm font-bold ${
                 student.isPlusMember
                   ? 'bg-primary-container text-on-primary'
                   : 'bg-surface-container text-on-surface'
               }`}>
                 {student.isPlusMember ? (user?.subscription?.plan ? `⭐ ${user.subscription.plan} Active` : '⭐ Dining Club Active') : 'Standard Plan'}
               </span>
-              <span className="font-body-sm text-body-sm text-on-surface-variant">
+              <span className="font-body-sm text-xs sm:text-body-sm text-on-surface-variant">
                 {student.isPlusMember ? (student.plusExpiry ? `Membership Valid till ${student.plusExpiry}` : 'Active Member') : 'Upgrade for Dining Club benefits'}
               </span>
             </div>
-            <h1 className="font-headline-lg font-bold text-headline-lg text-on-surface">
+            <h1 className="font-headline-lg font-bold text-2xl sm:text-headline-lg text-on-surface">
               Campus Wallet &amp; Rewards
             </h1>
-            <p className="max-w-xl font-body-md text-body-md text-on-surface-variant">
+            <p className="max-w-xl font-body-md text-sm sm:text-body-md text-on-surface-variant mt-1">
               Earn 1 loyalty coin per ₹10 spent, climb daily food leaderboards, and enjoy exclusive Dining Club discounts across all university dining counters.
             </p>
           </div>
           {isAuthenticated ? (
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md">
-              <div className="flex items-center gap-space-sm bg-surface-container-lowest shadow-sm px-space-md py-space-sm border border-surface-container/60 rounded-2xl">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-space-md w-full sm:w-auto">
+              <div className="flex items-center gap-space-sm bg-surface-container-lowest shadow-sm px-3 sm:px-space-md py-2 sm:py-space-sm border border-surface-container/60 rounded-2xl">
                 <img
                   src={student.avatar}
                   alt={student.name}
-                  className="w-12 h-12 rounded-full object-cover border border-surface-container shadow-sm flex-shrink-0"
+                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border border-surface-container shadow-sm flex-shrink-0"
                 />
-                <div className="min-w-0">
-                  <div className="font-title-md font-bold text-on-surface truncate">{student.name}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-title-md font-bold text-sm sm:text-title-md text-on-surface truncate">{student.name}</div>
                   <div className="font-body-sm text-xs text-on-surface-variant truncate">
                     {student.department} • {student.year}
                   </div>
@@ -252,7 +252,7 @@ export const RewardsPlus: React.FC = () => {
                 <button
                   type="button"
                   onClick={openEditProfileModal}
-                  className="ml-2 px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold border border-surface-container flex items-center gap-1 cursor-pointer transition-colors"
+                  className="ml-1 sm:ml-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-xs sm:text-label-sm font-semibold border border-surface-container flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                   title="Edit Profile"
                 >
                   <span className="material-symbols-outlined text-sm">edit</span>
@@ -260,12 +260,12 @@ export const RewardsPlus: React.FC = () => {
                 </button>
               </div>
 
-              <div className="flex items-center gap-space-md bg-surface-container-lowest shadow-sm px-space-lg py-space-md border border-surface-container/60 rounded-2xl">
-                <span className="text-3xl">🪙</span>
+              <div className="flex items-center gap-3 sm:gap-space-md bg-surface-container-lowest shadow-sm px-4 sm:px-space-lg py-2.5 sm:py-space-md border border-surface-container/60 rounded-2xl">
+                <span className="text-2xl sm:text-3xl">🪙</span>
                 <div>
-                  <span className="font-label-sm font-bold text-label-sm text-on-surface-variant uppercase">Available Coins</span>
-                  <div className="mt-0.5 font-headline-lg font-black text-headline-lg text-primary leading-none">
-                    {student.points} <span className="font-label-md font-bold text-label-md text-on-surface-variant">PTS</span>
+                  <span className="font-label-sm font-bold text-xs sm:text-label-sm text-on-surface-variant uppercase">Available Coins</span>
+                  <div className="mt-0.5 font-headline-lg font-black text-2xl sm:text-headline-lg text-primary leading-none">
+                    {student.points} <span className="font-label-md font-bold text-xs sm:text-label-md text-on-surface-variant">PTS</span>
                   </div>
                 </div>
               </div>
@@ -273,7 +273,7 @@ export const RewardsPlus: React.FC = () => {
           ) : (
             <button
               onClick={() => openAuthModal('login', 'student')}
-              className="flex items-center gap-2 bg-primary-container shadow-md hover:shadow-lg px-space-lg py-space-md rounded-2xl font-label-md font-bold text-label-md text-on-primary transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 bg-primary-container shadow-md hover:shadow-lg px-space-lg py-2.5 sm:py-space-md rounded-2xl font-label-md font-bold text-label-md text-on-primary transition-all cursor-pointer w-full sm:w-auto"
             >
               <span className="text-xl material-symbols-outlined">login</span>
               <span>Sign In for Rewards</span>
@@ -286,7 +286,7 @@ export const RewardsPlus: React.FC = () => {
           {/* Left 5 Columns: Wallet, Voucher, and Badges */}
           <div className="flex flex-col gap-space-lg lg:col-span-5">
             {/* Campus Wallet Card */}
-            <div className="relative flex flex-col gap-space-md bg-surface-container-lowest shadow-md p-space-lg border border-surface-container/60 rounded-3xl overflow-hidden">
+            <div className="relative flex flex-col gap-space-md bg-surface-container-lowest shadow-md p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl overflow-hidden">
               <div className="flex justify-between items-start">
                 <div>
                   <div className="flex items-center gap-space-xs">
@@ -311,7 +311,7 @@ export const RewardsPlus: React.FC = () => {
               </div>
 
               {/* Milestone Progress */}
-              <div className="space-y-space-xs bg-surface-container-low p-space-md rounded-2xl">
+              <div className="space-y-space-xs bg-surface-container-low p-3 sm:p-space-md rounded-2xl">
                 <div className="flex justify-between items-baseline">
                   <span className="font-label-md font-semibold text-label-md text-on-surface">
                     Voucher Milestone Progress
@@ -340,7 +340,7 @@ export const RewardsPlus: React.FC = () => {
               </div>
 
               {/* Streak Card */}
-              <div className="flex items-center gap-space-sm bg-gradient-to-r from-primary-container/10 via-surface-container to-secondary-container/10 p-space-md rounded-2xl">
+              <div className="flex items-center gap-space-sm bg-gradient-to-r from-primary-container/10 via-surface-container to-secondary-container/10 p-3 sm:p-space-md rounded-2xl">
                 <div className="flex justify-center items-center bg-primary-container shadow-sm rounded-full w-10 h-10 text-on-primary shrink-0">
                   <span className="text-lg material-symbols-outlined">local_fire_department</span>
                 </div>
@@ -357,7 +357,7 @@ export const RewardsPlus: React.FC = () => {
 
             {/* Dining Club Subscription Plans */}
             {plans.length > 0 && (
-              <div className="space-y-space-md bg-surface-container-lowest shadow-md p-space-lg border border-surface-container/60 rounded-3xl">
+              <div className="space-y-space-md bg-surface-container-lowest shadow-md p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl">
                 <div className="flex justify-between items-center">
                   <div className="font-headline-sm font-bold text-headline-sm text-on-surface">
                     Dining Club Membership
@@ -417,7 +417,7 @@ export const RewardsPlus: React.FC = () => {
             )}
 
             {/* Redeem Rewards Catalog */}
-            <div className="space-y-space-md bg-surface-container-lowest shadow-md p-space-lg border border-surface-container/60 rounded-3xl">
+            <div className="space-y-space-md bg-surface-container-lowest shadow-md p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl">
               <div className="flex justify-between items-center">
                 <div className="font-headline-sm font-bold text-headline-sm text-on-surface">Redeem Rewards</div>
                 <span className="font-label-sm font-semibold text-label-sm text-on-surface-variant uppercase tracking-wider">
@@ -540,7 +540,7 @@ export const RewardsPlus: React.FC = () => {
             </div>
 
             {/* Campus Badges Unlocked */}
-            <div className="space-y-space-md bg-surface-container-lowest shadow-md p-space-lg border border-surface-container/60 rounded-3xl">
+            <div className="space-y-space-md bg-surface-container-lowest shadow-md p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl">
               <div className="font-title-lg font-bold text-on-surface text-title-lg">Campus Badges Unlocked</div>
               <div className="gap-space-xs grid grid-cols-3 text-center">
                 <div className="flex flex-col items-center gap-1 bg-surface-container-low shadow-sm p-space-sm rounded-2xl">
@@ -575,7 +575,7 @@ export const RewardsPlus: React.FC = () => {
 
             {/* Points Activity Ledger */}
             {transactions.length > 0 && (
-              <div className="space-y-space-sm bg-surface-container-lowest shadow-md p-space-lg border border-surface-container/60 rounded-3xl">
+              <div className="space-y-space-sm bg-surface-container-lowest shadow-md p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl">
                 <div className="flex justify-between items-center font-title-lg font-bold text-on-surface text-title-lg">
                   <span>Recent Points Ledger</span>
                   <span className="font-bold text-primary text-xs">{transactions.length} events</span>
@@ -599,7 +599,7 @@ export const RewardsPlus: React.FC = () => {
 
           {/* Right 7 Columns: Today's Top Spenders Podium & Full Standings */}
           <div className="flex flex-col gap-space-lg lg:col-span-7">
-            <div className="relative bg-surface-container-lowest shadow-md p-space-lg md:p-space-xl border border-surface-container/60 rounded-3xl overflow-hidden">
+            <div className="relative bg-surface-container-lowest shadow-md p-4 sm:p-space-lg md:p-space-xl border border-surface-container/60 rounded-3xl overflow-hidden">
               <div className="flex sm:flex-row flex-col justify-between sm:items-center gap-space-xs mb-space-lg">
                 <div>
                   <div className="flex items-center gap-space-xs">
@@ -622,58 +622,58 @@ export const RewardsPlus: React.FC = () => {
 
               {/* Top 3 Podium Cards - Only show if we have enough users */}
               {hasEnoughUsers ? (
-              <div className="items-end gap-space-xs sm:gap-space-sm grid grid-cols-3 mb-space-xl pt-space-md">
+              <div className="items-end gap-1.5 sm:gap-space-sm grid grid-cols-3 mb-space-xl pt-space-md">
                 {/* 🥈 #2 Silver */}
                 {rank2User && (
-                <div className="relative flex flex-col items-center bg-surface-container-low p-space-sm sm:p-space-md rounded-2xl text-center">
-                  <div className="flex justify-center items-center bg-surface-container-highest shadow-sm mb-space-2xs rounded-full w-8 h-8 font-bold text-on-surface text-sm">
+                <div className="relative flex flex-col items-center bg-surface-container-low p-1.5 sm:p-space-md rounded-2xl text-center">
+                  <div className="flex justify-center items-center bg-surface-container-highest shadow-sm mb-1 sm:mb-space-2xs rounded-full w-6 h-6 sm:w-8 sm:h-8 font-bold text-on-surface text-xs sm:text-sm">
                     🥈
                   </div>
                   <img
                     src={rank2User.avatar}
                     alt={rank2User.name}
-                    className="shadow-md mb-space-2xs rounded-full w-12 sm:w-14 h-12 sm:h-14 object-cover"
+                    className="shadow-md mb-1 sm:mb-space-2xs rounded-full w-9 sm:w-14 h-9 sm:h-14 object-cover"
                   />
-                  <span className="max-w-full font-title-md font-bold text-on-surface text-title-md truncate">
+                  <span className="max-w-full font-title-md font-bold text-on-surface text-xs sm:text-title-md truncate">
                     {rank2User.shortName}
                   </span>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant text-xs">{rank2User.department}</span>
-                  <span className="mt-space-xs font-headline-sm font-black text-headline-sm text-on-surface">
+                  <span className="font-body-sm text-on-surface-variant text-[10px] sm:text-xs truncate max-w-full">{rank2User.department}</span>
+                  <span className="mt-0.5 sm:mt-space-xs font-headline-sm font-black text-xs sm:text-headline-sm text-on-surface">
                     ₹{rank2User.spend}
                   </span>
-                  <span className="mt-1 font-label-sm text-label-sm text-on-surface-variant">Rank #2</span>
+                  <span className="mt-0.5 sm:mt-1 font-label-sm text-[10px] sm:text-label-sm text-on-surface-variant">Rank #2</span>
                 </div>
                 )}
 
                 {/* 👑 🥇 #1 Gold Champion */}
                 {rank1User && (
-                <div className={`relative flex flex-col items-center bg-gradient-to-b from-primary-container/20 to-surface-container-low shadow-lg -mt-4 p-space-sm sm:p-space-md border-2 border-primary-container rounded-2xl text-center ${
+                <div className={`relative flex flex-col items-center bg-gradient-to-b from-primary-container/20 to-surface-container-low shadow-lg -mt-3 sm:-mt-4 p-2 sm:p-space-md border-2 border-primary-container rounded-2xl text-center ${
                   !rank2User ? 'col-start-2' : ''
                 }`}>
-                  <div className="-top-3 absolute bg-primary-container shadow-md px-space-xs py-0.5 rounded-full font-label-sm font-black text-label-sm text-on-primary uppercase tracking-wide">
+                  <div className="-top-2.5 sm:-top-3 absolute bg-primary-container shadow-md px-1.5 sm:px-space-xs py-0.5 rounded-full font-label-sm font-black text-[9px] sm:text-label-sm text-on-primary uppercase tracking-wide">
                     👑 Leading
                   </div>
-                  <div className="flex justify-center items-center bg-primary-container shadow-sm mb-space-2xs rounded-full w-9 h-9 font-bold text-on-primary text-base">
+                  <div className="flex justify-center items-center bg-primary-container shadow-sm mb-1 sm:mb-space-2xs rounded-full w-7 h-7 sm:w-9 sm:h-9 font-bold text-on-primary text-xs sm:text-base">
                     🥇
                   </div>
                   <img
                     src={rank1User.avatar}
                     alt={rank1User.name}
-                    className="shadow-lg shadow-primary-container/30 mb-space-2xs rounded-full w-14 sm:w-16 h-14 sm:h-16 object-cover"
+                    className="shadow-lg shadow-primary-container/30 mb-1 sm:mb-space-2xs rounded-full w-11 sm:w-16 h-11 sm:h-16 object-cover"
                   />
-                  <div className="flex items-center gap-1">
-                    <span className="max-w-full font-title-md font-black text-on-surface text-title-md truncate">
+                  <div className="flex items-center gap-0.5 sm:gap-1 max-w-full">
+                    <span className="max-w-full font-title-md font-black text-on-surface text-xs sm:text-title-md truncate">
                       {rank1User.name}
                     </span>
-                    <span className="text-xs">✨</span>
+                    <span className="text-[10px] sm:text-xs shrink-0">✨</span>
                   </div>
-                  <span className="bg-secondary-container mt-1 px-space-xs py-0.5 rounded-full font-label-sm font-semibold text-label-sm text-on-secondary-container">
+                  <span className="bg-secondary-container mt-0.5 sm:mt-1 px-1 sm:px-space-xs py-0.5 rounded-full font-label-sm font-semibold text-[9px] sm:text-label-sm text-on-secondary-container truncate max-w-full">
                     {rank1User.isCurrentUser ? 'You • Champion' : 'Campus Leader'}
                   </span>
-                  <span className="mt-space-xs font-headline-md font-black text-headline-md text-primary">
+                  <span className="mt-0.5 sm:mt-space-xs font-headline-md font-black text-sm sm:text-headline-md text-primary">
                     ₹{rank1User.spend}
                   </span>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant text-xs">
+                  <span className="font-body-sm text-on-surface-variant text-[10px] sm:text-xs hidden sm:block">
                     {rank1User.ordersCount} orders this term
                   </span>
                 </div>
@@ -681,23 +681,23 @@ export const RewardsPlus: React.FC = () => {
 
                 {/* 🥉 #3 Bronze */}
                 {rank3User && (
-                <div className="relative flex flex-col items-center bg-surface-container-low p-space-sm sm:p-space-md rounded-2xl text-center">
-                  <div className="flex justify-center items-center bg-surface-container-highest shadow-sm mb-space-2xs rounded-full w-8 h-8 font-bold text-on-surface text-sm">
+                <div className="relative flex flex-col items-center bg-surface-container-low p-1.5 sm:p-space-md rounded-2xl text-center">
+                  <div className="flex justify-center items-center bg-surface-container-highest shadow-sm mb-1 sm:mb-space-2xs rounded-full w-6 h-6 sm:w-8 sm:h-8 font-bold text-on-surface text-xs sm:text-sm">
                     🥉
                   </div>
                   <img
                     src={rank3User.avatar}
                     alt={rank3User.name}
-                    className="shadow-md mb-space-2xs rounded-full w-12 sm:w-14 h-12 sm:h-14 object-cover"
+                    className="shadow-md mb-1 sm:mb-space-2xs rounded-full w-9 sm:w-14 h-9 sm:h-14 object-cover"
                   />
-                  <span className="max-w-full font-title-md font-bold text-on-surface text-title-md truncate">
+                  <span className="max-w-full font-title-md font-bold text-on-surface text-xs sm:text-title-md truncate">
                     {rank3User.shortName}
                   </span>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant text-xs">{rank3User.department}</span>
-                  <span className="mt-space-xs font-headline-sm font-black text-headline-sm text-on-surface">
+                  <span className="font-body-sm text-on-surface-variant text-[10px] sm:text-xs truncate max-w-full">{rank3User.department}</span>
+                  <span className="mt-0.5 sm:mt-space-xs font-headline-sm font-black text-xs sm:text-headline-sm text-on-surface">
                     ₹{rank3User.spend}
                   </span>
-                  <span className="mt-1 font-label-sm text-label-sm text-on-surface-variant">Rank #3</span>
+                  <span className="mt-0.5 sm:mt-1 font-label-sm text-[10px] sm:text-label-sm text-on-surface-variant">Rank #3</span>
                 </div>
                 )}
               </div>

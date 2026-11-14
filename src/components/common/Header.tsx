@@ -30,59 +30,64 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
   return (
     <header className="fixed top-0 w-full z-50 bg-surface-container-lowest/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
       {/* Top Quick Navigation & Status Bar */}
-      <div className="w-full bg-surface-container-low py-space-2xs px-gutter-desktop">
+      <div className="w-full bg-surface-container-low py-space-2xs px-gutter-mobile sm:px-gutter-desktop">
         <div className="max-w-container-max mx-auto flex items-center justify-between font-label-sm text-label-sm">
-          <div className="flex items-center gap-space-xs">
-            <span className="inline-block w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-            <span className="font-label-md text-label-md text-on-surface">🏛️ JECRC Campus Central Dining</span>
+          <div className="flex items-center gap-space-xs min-w-0">
+            <span className="inline-block w-2 h-2 rounded-full bg-secondary animate-pulse shrink-0"></span>
+            <span className="font-label-md text-label-md text-on-surface truncate">
+              🏛️ JECRC <span className="hidden sm:inline">Campus Central </span>Dining
+            </span>
             <span className="text-outline hidden sm:inline">•</span>
             <span className="text-secondary font-label-sm text-label-sm hidden sm:inline">Open</span>
             <span className="text-outline hidden sm:inline">•</span>
             <span className="text-primary font-label-sm text-label-sm font-bold hidden sm:inline">Active Counters</span>
           </div>
-          <div className="flex items-center gap-space-xs sm:gap-space-sm">
+          <div className="flex items-center gap-1 sm:gap-space-sm shrink-0">
             <Link
               to="/"
-              className={`px-space-xs py-space-2xs rounded-full transition-colors font-label-sm text-label-sm ${
+              className={`px-2 sm:px-space-xs py-space-2xs rounded-full transition-colors font-label-sm text-label-sm ${
                 !location.pathname.startsWith('/admin') && location.pathname !== '/cafeteria-display'
                   ? 'bg-surface-container-highest text-on-surface font-bold shadow-sm'
                   : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
               }`}
             >
-              Student Portal
+              <span className="hidden sm:inline">Student Portal</span>
+              <span className="sm:hidden">Student</span>
             </Link>
             <Link
               to="/admin"
-              className={`px-space-xs py-space-2xs rounded-full transition-colors font-label-sm text-label-sm ${
+              className={`px-2 sm:px-space-xs py-space-2xs rounded-full transition-colors font-label-sm text-label-sm ${
                 location.pathname.startsWith('/admin')
                   ? 'bg-surface-container-highest text-on-surface font-bold shadow-sm'
                   : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
               }`}
             >
-              Admin Portal
+              <span className="hidden sm:inline">Admin Portal</span>
+              <span className="sm:hidden">Admin</span>
             </Link>
             <Link
               to="/cafeteria-display"
-              className={`px-space-xs py-space-2xs rounded-full transition-colors font-label-sm text-label-sm ${
+              className={`px-2 sm:px-space-xs py-space-2xs rounded-full transition-colors font-label-sm text-label-sm ${
                 location.pathname === '/cafeteria-display'
                   ? 'bg-surface-container-highest text-on-surface font-bold shadow-sm'
                   : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
               }`}
             >
-              Cafeteria TV
+              <span className="hidden sm:inline">Cafeteria TV</span>
+              <span className="sm:hidden">TV</span>
             </Link>
           </div>
         </div>
       </div>
 
       {/* Main Nav Strip */}
-      <div className="h-20 max-w-container-max mx-auto px-gutter-desktop flex items-center justify-between gap-space-md">
-        <div className="flex items-center gap-space-lg">
-          <Link to="/" className="flex items-center gap-space-xs group">
+      <div className="h-16 sm:h-20 max-w-container-max mx-auto px-gutter-mobile sm:px-gutter-desktop flex items-center justify-between gap-space-xs sm:gap-space-md">
+        <div className="flex items-center gap-space-lg min-w-0">
+          <Link to="/" className="flex items-center gap-space-xs group shrink-0">
             <img
               src="/src/assets/logo.svg"
               alt="JECRC Cafeteria Brand Logo"
-              className="h-9 w-auto object-contain transition-transform group-hover:scale-105"
+              className="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-105"
             />
           </Link>
 
@@ -108,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
         </div>
 
         {/* Right Tools & Profile */}
-        <div className="flex items-center gap-space-sm">
+        <div className="flex items-center gap-1.5 sm:gap-space-sm shrink-0">
           {/* Search Trigger */}
           <button
             onClick={onOpenSearch}
@@ -117,6 +122,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
             <span className="material-symbols-outlined text-base">search</span>
             <span>Search dishes, stalls...</span>
             <kbd className="px-space-2xs py-0.5 rounded bg-surface-container-highest text-on-surface font-label-sm text-label-sm">⌘K</kbd>
+          </button>
+
+          {/* Mobile Search Icon Trigger */}
+          <button
+            onClick={onOpenSearch}
+            className="flex md:hidden p-space-xs rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors cursor-pointer"
+            title="Search dishes"
+          >
+            <span className="material-symbols-outlined text-2xl">search</span>
           </button>
 
           {/* Cart Bag Trigger */}
@@ -135,27 +149,27 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
 
           {/* Student Profile Capsule & Auth Button */}
           {isAuthenticated ? (
-            <div className="flex items-center gap-space-2xs">
+            <div className="flex items-center gap-1 sm:gap-space-2xs">
               <Link
                 to="/rewards-plus"
-                className="flex items-center gap-space-xs pl-space-xs pr-space-sm py-space-2xs rounded-full bg-surface-container-low hover:bg-surface-container transition-all shadow-[0_1px_8px_rgba(0,0,0,0.04)]"
+                className="flex items-center gap-1.5 sm:gap-space-xs pl-1.5 sm:pl-space-xs pr-2 sm:pr-space-sm py-1 sm:py-space-2xs rounded-full bg-surface-container-low hover:bg-surface-container transition-all shadow-[0_1px_8px_rgba(0,0,0,0.04)] max-w-[150px] sm:max-w-none"
                 title="View Profile & Rewards"
               >
                 <img
                   src={student.avatar}
                   alt={student.name}
-                  className="w-8 h-8 rounded-full object-cover shadow-sm"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover shadow-sm shrink-0"
                 />
-                <div className="flex flex-col text-left">
+                <div className="flex flex-col text-left min-w-0">
                   <div className="flex items-center gap-space-2xs">
-                    <span className="font-label-md text-label-md text-on-surface">{student.shortName}</span>
+                    <span className="font-label-md text-label-md text-on-surface truncate">{student.shortName}</span>
                     {student.isPlusMember && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+                      <span className="hidden sm:inline px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
                         ⭐ Plus
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-space-2xs text-on-surface-variant font-label-sm text-label-sm">
+                  <div className="hidden sm:flex items-center gap-space-2xs text-on-surface-variant font-label-sm text-label-sm">
                     <span>🪙 {student.points} pts</span>
                     <span>•</span>
                     <span className="text-primary font-bold">
@@ -167,7 +181,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
               <button
                 onClick={() => logout()}
                 title="Sign Out"
-                className="w-8 h-8 rounded-full bg-surface-container-low hover:bg-error/10 hover:text-error text-on-surface-variant flex items-center justify-center transition-colors"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-container-low hover:bg-error/10 hover:text-error text-on-surface-variant flex items-center justify-center transition-colors shrink-0"
               >
                 <span className="material-symbols-outlined text-base">logout</span>
               </button>
@@ -175,9 +189,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
           ) : (
             <button
               onClick={() => openAuthModal()}
-              className="flex items-center gap-space-xs px-space-md py-space-2xs rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-sm hover:shadow transition-all cursor-pointer"
+              className="flex items-center gap-1 sm:gap-space-xs px-3 sm:px-space-md py-1.5 sm:py-space-2xs rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-sm hover:shadow transition-all cursor-pointer text-xs sm:text-label-md shrink-0"
             >
-              <span className="material-symbols-outlined text-lg">account_circle</span>
+              <span className="material-symbols-outlined text-base sm:text-lg">account_circle</span>
               <span>Sign In</span>
             </button>
           )}
@@ -185,7 +199,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="xl:hidden p-2 rounded-full text-on-surface hover:bg-surface-container"
+            className="xl:hidden p-1.5 sm:p-2 rounded-full text-on-surface hover:bg-surface-container shrink-0"
+            aria-label="Toggle navigation"
           >
             <span className="material-symbols-outlined text-2xl">
               {mobileMenuOpen ? 'close' : 'menu'}

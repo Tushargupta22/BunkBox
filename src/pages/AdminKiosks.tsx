@@ -92,7 +92,7 @@ export const AdminKiosks: React.FC = () => {
         {kiosks.map(k => (
           <div
             key={k.id}
-            className="p-space-lg rounded-3xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow border border-surface-container/60 flex flex-col justify-between"
+            className="p-4 sm:p-space-lg rounded-3xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow border border-surface-container/60 flex flex-col justify-between"
           >
             <div>
               <div className="flex justify-between items-start mb-space-xs">

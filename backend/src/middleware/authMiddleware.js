@@ -53,10 +53,10 @@ export const requireAdmin = (req, res, next) => {
     });
   }
 
-  if (req.user.role !== 'admin') {
+  if (req.user.role !== 'admin' && req.user.role !== 'owner') {
     return res.status(403).json({
       success: false,
-      message: 'Access denied: Admin privileges required for this operation.'
+      message: 'Access denied: Admin or Owner privileges required for this operation.'
     });
   }
 

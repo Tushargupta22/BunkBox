@@ -93,14 +93,49 @@ export const bootstrapOwner = async () => {
     const settingsCount = await HighlightSettings.countDocuments();
     if (settingsCount === 0) {
       await HighlightSettings.create({
+        name: 'Super Loaded Burger Feast',
+        description: "Chef's curated picks with exclusive campus discounts",
+        price: 84,
+        badge: "TODAY'S SPECIAL",
+        badgeText: "TODAY'S SPECIAL",
+        ctaText: 'Order Now',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
         overlayEnabled: true,
         overlayIntensity: 'medium',
         heading: "Today's Special Highlights",
-        subtitle: "Chef's curated picks with exclusive campus discounts",
-        badgeText: "Chef's Special",
-        ctaText: "Order Now"
+        subtitle: "Chef's curated picks with exclusive campus discounts"
       });
       console.log('✨ [Bootstrap] Default Highlight Settings initialized.');
+    } else {
+      // Ensure existing HighlightSettings document has only genuinely missing fields backfilled
+      const existingSettings = await HighlightSettings.findOne();
+      if (existingSettings) {
+        let modified = false;
+        if (existingSettings.price === undefined || existingSettings.price === null) {
+          existingSettings.price = 84;
+          modified = true;
+        }
+        if (!existingSettings.name) {
+          existingSettings.name = 'Super Loaded Burger Feast';
+          modified = true;
+        }
+        if (!existingSettings.image) {
+          existingSettings.image = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800';
+          modified = true;
+        }
+        if (!existingSettings.badge) {
+          existingSettings.badge = existingSettings.badgeText || "TODAY'S SPECIAL";
+          modified = true;
+        }
+        if (!existingSettings.description) {
+          existingSettings.description = existingSettings.subtitle || "Chef's curated picks with exclusive campus discounts";
+          modified = true;
+        }
+        if (modified) {
+          await existingSettings.save();
+          console.log('✨ [Bootstrap] Existing Highlight Settings backfilled for genuinely missing fields only.');
+        }
+      }
     }
   } catch (error) {
     console.error('❌ [Bootstrap] Failed to bootstrap Owner or Highlight Settings:', error.message);

@@ -338,6 +338,9 @@ export const createOwnerDeal = async (req, res, next) => {
 
     const discountPercentage = Math.round(((numOriginal - numDiscounted) / numOriginal) * 100);
 
+    const expDate = new Date(expiryDate);
+    expDate.setHours(23, 59, 59, 999);
+
     const deal = await Deal.create({
       title: String(title).trim(),
       description: description ? String(description).trim() : '',
@@ -346,7 +349,7 @@ export const createOwnerDeal = async (req, res, next) => {
       discountedPrice: numDiscounted,
       discountPercentage,
       startDate: startDate ? new Date(startDate) : new Date(),
-      expiryDate: new Date(expiryDate),
+      expiryDate: expDate,
       isActive: isActive !== undefined ? Boolean(isActive) : true,
       showInHighlights: Boolean(showInHighlights),
       availableFor: ['normal', 'subscriber', 'both'].includes(availableFor) ? availableFor : 'both',
@@ -387,7 +390,11 @@ export const updateOwnerDeal = async (req, res, next) => {
     if (description !== undefined) deal.description = String(description).trim();
     if (image !== undefined) deal.image = image;
     if (startDate !== undefined) deal.startDate = new Date(startDate);
-    if (expiryDate !== undefined) deal.expiryDate = new Date(expiryDate);
+    if (expiryDate !== undefined) {
+      const expDate = new Date(expiryDate);
+      expDate.setHours(23, 59, 59, 999);
+      deal.expiryDate = expDate;
+    }
     if (isActive !== undefined) deal.isActive = Boolean(isActive);
     if (showInHighlights !== undefined) deal.showInHighlights = Boolean(showInHighlights);
     if (availableFor !== undefined && ['normal', 'subscriber', 'both'].includes(availableFor)) {
@@ -782,17 +789,49 @@ export const getOwnerHighlightSettings = async (req, res, next) => {
     let settings = await HighlightSettings.findOne();
     if (!settings) {
       settings = await HighlightSettings.create({
-        overlayEnabled: true,
-        overlayIntensity: 'medium',
+        name: 'Super Loaded Burger Feast',
+        description: "Chef's curated picks with exclusive campus discounts",
+        price: 84,
+        badge: "TODAY'S SPECIAL",
+        badgeText: "TODAY'S SPECIAL",
+        ctaText: 'Order Now',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
         heading: "Today's Special Highlights",
         subtitle: "Chef's curated picks with exclusive campus discounts",
-        badgeText: "Chef's Special",
-        ctaText: "Order Now"
+        overlayEnabled: true,
+        overlayIntensity: 'medium',
+        isActive: true
       });
+    } else {
+      let modified = false;
+      if (settings.price === undefined || settings.price === null) {
+        settings.price = 84;
+        modified = true;
+      }
+      if (!settings.name) {
+        settings.name = 'Super Loaded Burger Feast';
+        modified = true;
+      }
+      if (!settings.image) {
+        settings.image = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800';
+        modified = true;
+      }
+      if (!settings.badge) {
+        settings.badge = settings.badgeText || "TODAY'S SPECIAL";
+        modified = true;
+      }
+      if (!settings.description) {
+        settings.description = settings.subtitle || "Chef's curated picks with exclusive campus discounts";
+        modified = true;
+      }
+      if (modified) {
+        await settings.save();
+      }
     }
     return res.status(200).json({
       success: true,
-      settings
+      settings,
+      highlight: settings
     });
   } catch (error) {
     next(error);
@@ -801,22 +840,54 @@ export const getOwnerHighlightSettings = async (req, res, next) => {
 
 export const updateOwnerHighlightSettings = async (req, res, next) => {
   try {
-    const { overlayEnabled, overlayIntensity, heading, subtitle, badgeText, ctaText, backgroundImage } = req.body;
+    const {
+      name,
+      itemName,
+      title,
+      description,
+      price,
+      badge,
+      badgeText,
+      ctaText,
+      image,
+      backgroundImage,
+      heading,
+      subtitle,
+      overlayEnabled,
+      overlayIntensity,
+      isActive
+    } = req.body;
 
     let settings = await HighlightSettings.findOne();
     if (!settings) {
       settings = new HighlightSettings({});
     }
 
+    const resolvedName = name !== undefined ? name : (itemName !== undefined ? itemName : title);
+    if (resolvedName !== undefined) settings.name = String(resolvedName).trim();
+
+    if (description !== undefined) settings.description = String(description).trim();
+
+    if (price !== undefined && price !== null && !isNaN(Number(price))) {
+      settings.price = Math.max(0, Number(price));
+    }
+
+    const resolvedBadge = badge !== undefined ? badge : badgeText;
+    if (resolvedBadge !== undefined) {
+      settings.badge = String(resolvedBadge).trim();
+      settings.badgeText = String(resolvedBadge).trim();
+    }
+
+    if (ctaText !== undefined) settings.ctaText = String(ctaText).trim();
+    if (image !== undefined) settings.image = String(image).trim();
+    if (backgroundImage !== undefined) settings.backgroundImage = String(backgroundImage).trim();
+    if (heading !== undefined) settings.heading = String(heading).trim();
+    if (subtitle !== undefined) settings.subtitle = String(subtitle).trim();
     if (overlayEnabled !== undefined) settings.overlayEnabled = Boolean(overlayEnabled);
     if (overlayIntensity !== undefined && ['light', 'medium', 'dark', 'strong'].includes(overlayIntensity)) {
       settings.overlayIntensity = overlayIntensity;
     }
-    if (heading !== undefined) settings.heading = String(heading).trim();
-    if (subtitle !== undefined) settings.subtitle = String(subtitle).trim();
-    if (badgeText !== undefined) settings.badgeText = String(badgeText).trim();
-    if (ctaText !== undefined) settings.ctaText = String(ctaText).trim();
-    if (backgroundImage !== undefined) settings.backgroundImage = String(backgroundImage).trim();
+    if (isActive !== undefined) settings.isActive = Boolean(isActive);
 
     settings.updatedBy = req.user._id;
     await settings.save();
@@ -824,7 +895,8 @@ export const updateOwnerHighlightSettings = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: 'Highlight settings updated successfully',
-      settings
+      settings,
+      highlight: settings
     });
   } catch (error) {
     next(error);
@@ -896,25 +968,62 @@ export const getTodaysHighlights = async (req, res, next) => {
     const query = {
       isActive: true,
       showInHighlights: true,
-      startDate: { $lte: now },
-      expiryDate: { $gte: now }
+      startDate: { $lte: new Date(now.getTime() + 24 * 60 * 60 * 1000) },
+      expiryDate: { $gte: new Date(now.getTime() - 24 * 60 * 60 * 1000) }
     };
 
-    const deals = await Deal.find(query).sort({ createdAt: -1 });
-    const settings = await HighlightSettings.findOne();
+    const deals = await Deal.find(query).sort({ updatedAt: -1, createdAt: -1 });
+    let settings = await HighlightSettings.findOne();
+    if (!settings) {
+      settings = await HighlightSettings.create({
+        name: 'Super Loaded Burger Feast',
+        description: "Chef's curated picks with exclusive campus discounts",
+        price: 84,
+        badge: "TODAY'S SPECIAL",
+        badgeText: "TODAY'S SPECIAL",
+        ctaText: 'Order Now',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
+        heading: "Today's Special Highlights",
+        subtitle: "Chef's curated picks with exclusive campus discounts",
+        overlayEnabled: true,
+        overlayIntensity: 'medium',
+        isActive: true
+      });
+    }
+
+    let resolvedHighlight = null;
+    if (deals.length > 0) {
+      const topDeal = deals[0];
+      resolvedHighlight = {
+        _id: topDeal._id.toString(),
+        name: topDeal.title,
+        title: topDeal.title,
+        description: topDeal.description,
+        price: topDeal.discountedPrice,
+        originalPrice: topDeal.originalPrice,
+        discountPercentage: topDeal.discountPercentage,
+        availableFor: topDeal.availableFor,
+        badge: `${topDeal.discountPercentage}% OFF`,
+        badgeText: `${topDeal.discountPercentage}% OFF`,
+        ctaText: 'Order Now',
+        image: topDeal.image,
+        isActive: topDeal.isActive,
+        showInHighlights: topDeal.showInHighlights,
+        heading: settings?.heading || "Today's Special Highlights",
+        subtitle: settings?.subtitle || "Chef's curated picks with exclusive campus discounts",
+        overlayEnabled: settings?.overlayEnabled ?? true,
+        overlayIntensity: settings?.overlayIntensity || 'medium'
+      };
+    } else if (settings && settings.isActive !== false) {
+      resolvedHighlight = settings;
+    }
 
     return res.status(200).json({
       success: true,
       count: deals.length,
       deals,
-      settings: settings || {
-        overlayEnabled: true,
-        overlayIntensity: 'medium',
-        heading: "Today's Special Highlights",
-        subtitle: "Chef's curated picks with exclusive campus discounts",
-        badgeText: "Chef's Special",
-        ctaText: "Order Now"
-      }
+      settings,
+      highlight: resolvedHighlight
     });
   } catch (error) {
     next(error);
@@ -946,17 +1055,24 @@ export const getPublicHighlightSettings = async (req, res, next) => {
     let settings = await HighlightSettings.findOne();
     if (!settings) {
       settings = {
-        overlayEnabled: true,
-        overlayIntensity: 'medium',
+        name: 'Super Loaded Burger Feast',
+        description: "Chef's curated picks with exclusive campus discounts",
+        price: 84,
+        badge: "TODAY'S SPECIAL",
+        badgeText: "TODAY'S SPECIAL",
+        ctaText: 'Order Now',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
         heading: "Today's Special Highlights",
         subtitle: "Chef's curated picks with exclusive campus discounts",
-        badgeText: "Chef's Special",
-        ctaText: "Order Now"
+        overlayEnabled: true,
+        overlayIntensity: 'medium',
+        isActive: true
       };
     }
     return res.status(200).json({
       success: true,
-      settings
+      settings,
+      highlight: settings
     });
   } catch (error) {
     next(error);

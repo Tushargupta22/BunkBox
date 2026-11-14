@@ -100,8 +100,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-md bg-surface-container-lowest rounded-3xl p-6 shadow-2xl border border-surface-container/60 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-scrim/60 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-md bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-2xl border border-surface-container/60 overflow-hidden max-h-[92vh] overflow-y-auto">
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-4 border-b border-surface-container">
           <div className="flex items-center gap-2">

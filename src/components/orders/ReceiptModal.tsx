@@ -7,8 +7,8 @@ export const ReceiptModal: React.FC = () => {
   if (!isReceiptModalOpen || !activeOrder) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-surface-container-lowest rounded-3xl shadow-2xl p-space-lg relative border border-surface-container">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-on-surface/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="w-full max-w-md bg-surface-container-lowest rounded-3xl shadow-2xl p-4 sm:p-space-lg relative border border-surface-container max-h-[92vh] overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={() => setIsReceiptModalOpen(false)}

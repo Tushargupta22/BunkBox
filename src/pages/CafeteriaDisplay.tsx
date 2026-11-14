@@ -67,7 +67,7 @@ export const CafeteriaDisplay: React.FC = () => {
   return (
     <div className="flex flex-col justify-between bg-surface w-full min-h-screen text-on-surface">
       {/* Top Broadcast Header for 10-foot Viewing Distance */}
-      <header className="relative bg-surface-container-lowest shadow-sm px-gutter-desktop py-space-md border-surface-container/60 border-b w-full overflow-hidden">
+      <header className="relative bg-surface-container-lowest shadow-sm px-gutter-mobile sm:px-gutter-desktop py-space-md border-surface-container/60 border-b w-full overflow-hidden">
         <div className="-top-20 -right-20 absolute bg-primary-container/10 blur-3xl rounded-full w-80 h-80 pointer-events-none"></div>
         <div className="-bottom-16 left-1/3 absolute bg-secondary-container/15 blur-2xl rounded-full w-60 h-60 pointer-events-none"></div>
 
@@ -121,7 +121,7 @@ export const CafeteriaDisplay: React.FC = () => {
       </header>
 
       {/* High-Impact Live Rank Shift Alert Banner */}
-      <div className="relative bg-primary-container shadow-md px-gutter-desktop py-space-sm w-full overflow-hidden text-on-primary-container">
+      <div className="relative bg-primary-container shadow-md px-gutter-mobile sm:px-gutter-desktop py-space-sm w-full overflow-hidden text-on-primary-container">
         <div className="flex justify-between items-center mx-auto max-w-container-max">
           <div className="flex items-center gap-space-sm min-w-0">
             <div className="flex flex-shrink-0 justify-center items-center bg-surface-container-lowest rounded-full w-8 h-8 text-primary animate-bounce">
@@ -155,7 +155,7 @@ export const CafeteriaDisplay: React.FC = () => {
       </div>
 
       {/* Primary Arena: 60/40 Split Architecture */}
-      <div className="flex-1 mx-auto px-gutter-desktop py-space-lg w-full max-w-container-max">
+      <div className="flex-1 mx-auto px-gutter-mobile sm:px-gutter-desktop py-space-lg w-full max-w-container-max">
         <div className="items-start gap-space-lg grid grid-cols-12">
           {/* LEFT 60%: Cafeteria Champions Leaderboard */}
           <section className="flex flex-col gap-space-md col-span-12 lg:col-span-7">
@@ -481,7 +481,7 @@ export const CafeteriaDisplay: React.FC = () => {
       </div>
 
       {/* TV Hallway Continuous Bottom Ticker Bar */}
-      <footer className="relative bg-on-surface shadow-xl mt-auto px-gutter-desktop py-space-sm w-full overflow-hidden text-surface-bright">
+      <footer className="relative bg-on-surface shadow-xl mt-auto px-gutter-mobile sm:px-gutter-desktop py-space-sm w-full overflow-hidden text-surface-bright">
         <div className="flex items-center">
           <div className="z-10 flex flex-shrink-0 items-center gap-space-xs bg-primary shadow-md mr-space-md px-space-sm py-space-2xs rounded-full font-label-md font-extrabold text-label-md text-on-primary uppercase tracking-wider">
             <span className="text-base material-symbols-outlined">campaign</span>

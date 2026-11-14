@@ -19,6 +19,7 @@ router.get('/active', (req, res, next) => {
 });
 
 // Highlights
+router.get('/today', getTodaysHighlights);
 router.get('/todays-highlights', getTodaysHighlights);
 router.get('/highlights/settings', getPublicHighlightSettings);
 router.get('/settings', getPublicHighlightSettings);

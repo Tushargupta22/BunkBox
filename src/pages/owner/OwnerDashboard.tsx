@@ -35,12 +35,17 @@ export const OwnerDashboard: React.FC = () => {
   const [coupons, setCoupons] = useState<OwnerCoupon[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [highlightSettings, setHighlightSettings] = useState<HighlightSettings>({
+    name: 'Super Loaded Burger Feast',
+    description: "Chef's curated picks with exclusive campus discounts",
+    price: 84,
+    badge: "TODAY'S SPECIAL",
+    badgeText: "TODAY'S SPECIAL",
+    ctaText: 'Order Now',
+    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800',
     overlayEnabled: true,
     overlayIntensity: 'medium',
     heading: "Today's Special Highlights",
-    subtitle: "Chef's curated picks with exclusive campus discounts",
-    badgeText: "Chef's Special",
-    ctaText: "Order Now"
+    subtitle: "Chef's curated picks with exclusive campus discounts"
   });
 
   const [loading, setLoading] = useState(true);
@@ -121,7 +126,18 @@ export const OwnerDashboard: React.FC = () => {
       if (dealsRes && dealsRes.deals) setDeals(dealsRes.deals);
       if (couponsRes && couponsRes.coupons) setCoupons(couponsRes.coupons);
       if (rewardsRes && rewardsRes.rewards) setRewards(rewardsRes.rewards);
-      if (settingsRes && settingsRes.settings) setHighlightSettings(settingsRes.settings);
+      if (settingsRes && settingsRes.settings) {
+        setHighlightSettings(prev => ({
+          ...prev,
+          ...settingsRes.settings,
+          name: settingsRes.settings.name || prev.name,
+          description: settingsRes.settings.description || settingsRes.settings.subtitle || prev.description,
+          price: settingsRes.settings.price !== undefined ? settingsRes.settings.price : prev.price,
+          badge: settingsRes.settings.badge || settingsRes.settings.badgeText || prev.badge,
+          ctaText: settingsRes.settings.ctaText || prev.ctaText,
+          image: settingsRes.settings.image || prev.image
+        }));
+      }
     } catch {
       showFeedback('error', 'Failed to synchronize with server.');
     } finally {
@@ -143,7 +159,7 @@ export const OwnerDashboard: React.FC = () => {
   };
 
   // Image Upload Handler
-  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>, target: 'deal' | 'reward') => {
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>, target: 'deal' | 'reward' | 'highlight') => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -160,8 +176,10 @@ export const OwnerDashboard: React.FC = () => {
         if (uploadRes.success && uploadRes.imageUrl) {
           if (target === 'deal') {
             setDealFormData(prev => ({ ...prev, image: uploadRes.imageUrl }));
-          } else {
+          } else if (target === 'reward') {
             setRewardFormData(prev => ({ ...prev, image: uploadRes.imageUrl }));
+          } else if (target === 'highlight') {
+            setHighlightSettings(prev => ({ ...prev, image: uploadRes.imageUrl }));
           }
           showFeedback('success', 'Image uploaded successfully!');
         }
@@ -412,17 +430,281 @@ export const OwnerDashboard: React.FC = () => {
   };
 
   // ----------------------------------------------------
-  // HIGHLIGHT APPEARANCE HANDLER
+  // HIGHLIGHT APPEARANCE & ITEM HANDLER
   // ----------------------------------------------------
   const handleSaveAppearance = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await ownerApi.updateHighlightSettings(highlightSettings);
-      showFeedback('success', 'Highlight appearance settings saved and published live!');
+      const res = await ownerApi.updateHighlightSettings(highlightSettings);
+      if (res && res.settings) {
+        setHighlightSettings(prev => ({
+          ...prev,
+          ...res.settings,
+          name: res.settings.name || prev.name,
+          price: res.settings.price !== undefined ? res.settings.price : prev.price,
+          description: res.settings.description || prev.description,
+          badge: res.settings.badge || res.settings.badgeText || prev.badge,
+          ctaText: res.settings.ctaText || prev.ctaText,
+          image: res.settings.image || prev.image
+        }));
+      }
+      showFeedback('success', "Today's Highlight saved and published live to Student Homepage!");
     } catch {
-      showFeedback('error', 'Failed to update appearance settings');
+      showFeedback('error', "Failed to update Today's Highlight");
     }
   };
+
+  const renderHighlightForm = () => (
+    <form onSubmit={handleSaveAppearance} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="p-6 rounded-3xl bg-surface-container-lowest border border-surface-container/80 shadow-sm space-y-4">
+        <div className="border-b border-surface-container/60 pb-3 mb-2">
+          <h3 className="text-sm font-bold text-on-surface">Item Details & Pricing</h3>
+          <p className="text-xs text-on-surface-variant">Configure the primary Today's Highlight featured on student homepage</p>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+            Item Name
+          </label>
+          <input
+            type="text"
+            value={highlightSettings.name || ''}
+            onChange={(e) => setHighlightSettings({ ...highlightSettings, name: e.target.value })}
+            placeholder="e.g. Super Loaded Burger Feast"
+            required
+            className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+            Description
+          </label>
+          <textarea
+            rows={2}
+            value={highlightSettings.description || ''}
+            onChange={(e) => setHighlightSettings({ ...highlightSettings, description: e.target.value })}
+            placeholder="e.g. Chef's curated picks with exclusive campus discounts"
+            required
+            className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary resize-none"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+              Price (₹)
+            </label>
+            <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-on-surface-variant">
+                ₹
+              </span>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={highlightSettings.price !== undefined ? highlightSettings.price : ''}
+                onChange={(e) => setHighlightSettings({ ...highlightSettings, price: Math.max(0, Number(e.target.value)) })}
+                placeholder="84"
+                required
+                className="w-full pl-8 pr-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary font-bold"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+              Badge
+            </label>
+            <input
+              type="text"
+              value={highlightSettings.badge || highlightSettings.badgeText || ''}
+              onChange={(e) => setHighlightSettings({ ...highlightSettings, badge: e.target.value, badgeText: e.target.value })}
+              placeholder="e.g. TODAY'S SPECIAL"
+              required
+              className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+            CTA Text
+          </label>
+          <input
+            type="text"
+            value={highlightSettings.ctaText || ''}
+            onChange={(e) => setHighlightSettings({ ...highlightSettings, ctaText: e.target.value })}
+            placeholder="e.g. Order Now"
+            required
+            className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+            Image
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="url"
+              value={highlightSettings.image || ''}
+              onChange={(e) => setHighlightSettings({ ...highlightSettings, image: e.target.value })}
+              placeholder="https://..."
+              required
+              className="flex-1 px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
+            />
+            <label className="px-3 py-2 rounded-xl bg-surface-container text-on-surface text-xs font-semibold hover:bg-surface-container-high flex items-center gap-1 cursor-pointer shrink-0">
+              <span className="material-symbols-outlined text-base">upload</span>
+              <span>Upload</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleImageFileChange(e, 'highlight')}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="border-t border-surface-container/60 pt-3 mt-4 space-y-4">
+          <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">Appearance Styling</h4>
+
+          <div>
+            <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+              Section Main Heading
+            </label>
+            <input
+              type="text"
+              value={highlightSettings.heading}
+              onChange={(e) => setHighlightSettings({ ...highlightSettings, heading: e.target.value })}
+              required
+              className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+              Section Subtitle
+            </label>
+            <input
+              type="text"
+              value={highlightSettings.subtitle}
+              onChange={(e) => setHighlightSettings({ ...highlightSettings, subtitle: e.target.value })}
+              required
+              className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+              Gradient Overlay Intensity
+            </label>
+            <div className="grid grid-cols-4 gap-2">
+              {(['light', 'medium', 'dark', 'strong'] as const).map(intensity => (
+                <button
+                  key={intensity}
+                  type="button"
+                  onClick={() => setHighlightSettings({ ...highlightSettings, overlayIntensity: intensity })}
+                  className={`py-2 px-2 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
+                    highlightSettings.overlayIntensity === intensity
+                      ? 'bg-primary text-on-primary shadow-sm'
+                      : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  {intensity}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 pt-1">
+            <input
+              type="checkbox"
+              id="overlayEnabled"
+              checked={highlightSettings.overlayEnabled}
+              onChange={(e) => setHighlightSettings({ ...highlightSettings, overlayEnabled: e.target.checked })}
+              className="w-4 h-4 rounded text-primary focus:ring-primary cursor-pointer"
+            />
+            <label htmlFor="overlayEnabled" className="text-xs font-medium text-on-surface cursor-pointer">
+              Enable dark bottom gradient overlay on cards
+            </label>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="w-full py-3 mt-4 rounded-xl bg-primary-container text-on-primary font-bold text-sm shadow hover:brightness-105 cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span className="material-symbols-outlined text-base">save</span>
+          <span>Save Today's Highlight</span>
+        </button>
+      </div>
+
+      {/* Live Simulation Preview Card */}
+      <div className="p-6 rounded-3xl bg-surface-container-lowest border border-surface-container/80 shadow-sm flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-on-surface">Live Student Homepage Preview</h3>
+            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
+              Live Sync
+            </span>
+          </div>
+
+          {/* Simulated Hero Card */}
+          <div className="relative h-64 rounded-2xl overflow-hidden border border-surface-container shadow-md">
+            <img
+              src={highlightSettings.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800'}
+              alt={highlightSettings.name || 'Preview'}
+              className="w-full h-full object-cover"
+            />
+
+            {/* Dynamic Gradient Overlay */}
+            {highlightSettings.overlayEnabled && (
+              <div
+                className={`absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent ${
+                  highlightSettings.overlayIntensity === 'light'
+                    ? 'opacity-40'
+                    : highlightSettings.overlayIntensity === 'medium'
+                    ? 'opacity-70'
+                    : highlightSettings.overlayIntensity === 'dark'
+                    ? 'opacity-85'
+                    : 'opacity-95'
+                }`}
+              />
+            )}
+
+            <div className="absolute bottom-4 left-4 right-4 text-white">
+              <span className="inline-block bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded mb-1">
+                {highlightSettings.badge || highlightSettings.badgeText || "TODAY'S SPECIAL"}
+              </span>
+              <h4 className="text-lg font-bold drop-shadow leading-tight">
+                {highlightSettings.name || 'Super Loaded Burger Feast'}
+              </h4>
+              <p className="text-xs text-white/90 drop-shadow line-clamp-1 mt-0.5">
+                {highlightSettings.description || highlightSettings.subtitle}
+              </p>
+              <div className="flex items-center justify-between mt-3">
+                <span className="text-base font-bold text-amber-300">
+                  ₹{highlightSettings.price !== undefined ? highlightSettings.price : 84}
+                </span>
+                <button
+                  type="button"
+                  className="px-3 py-1 rounded-lg bg-white text-black font-bold text-xs"
+                >
+                  {highlightSettings.ctaText || 'Order Now'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-on-surface-variant mt-4">
+          Settings take effect immediately across all student and subscription member sessions upon saving.
+        </p>
+      </div>
+    </form>
+  );
 
   // ----------------------------------------------------
   // ACCOUNT PASSWORD HANDLER
@@ -692,21 +974,29 @@ export const OwnerDashboard: React.FC = () => {
               {/* 2. TODAY'S HIGHLIGHTS TAB */}
               {activeTab === 'highlights' && (
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="text-xl font-bold text-on-surface">Today's Highlights Management</h2>
-                      <p className="text-xs text-on-surface-variant mt-0.5">
-                        Choose which active promotional deals appear in the prime banner section
-                      </p>
-                    </div>
-                    <button
-                      onClick={openCreateDealModal}
-                      className="px-3.5 py-2 rounded-xl bg-primary-container text-on-primary text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-sm">add</span>
-                      <span>Add Deal</span>
-                    </button>
+                  <div>
+                    <h2 className="text-xl font-bold text-on-surface">Today's Highlights Management</h2>
+                    <p className="text-xs text-on-surface-variant mt-0.5">
+                      Configure Today's Highlight item, price, badge, and live preview synchronized with Student Homepage
+                    </p>
                   </div>
+
+                  {renderHighlightForm()}
+
+                  <div className="pt-6 border-t border-surface-container/60">
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <h3 className="text-base font-bold text-on-surface">Promotional Deals in Highlights</h3>
+                        <p className="text-xs text-on-surface-variant">Choose which active promotional deals also appear in highlights catalog</p>
+                      </div>
+                      <button
+                        onClick={openCreateDealModal}
+                        className="px-3.5 py-2 rounded-xl bg-primary-container text-on-primary text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-sm">add</span>
+                        <span>Add Deal</span>
+                      </button>
+                    </div>
 
                   {/* Highlights Grid with Direct Toggle */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -790,7 +1080,8 @@ export const OwnerDashboard: React.FC = () => {
                     })}
                   </div>
                 </div>
-              )}
+              </div>
+            )}
 
               {/* 3. DEALS MANAGEMENT TAB */}
               {activeTab === 'deals' && (
@@ -1093,170 +1384,13 @@ export const OwnerDashboard: React.FC = () => {
               {activeTab === 'appearance' && (
                 <div className="space-y-6">
                   <div>
-                    <h2 className="text-xl font-bold text-on-surface">Highlight Appearance Settings</h2>
+                    <h2 className="text-xl font-bold text-on-surface">Highlight Appearance & Item Settings</h2>
                     <p className="text-xs text-on-surface-variant mt-0.5">
-                      Configure heading text, overlay intensity, and visual styles for Today's Highlights
+                      Configure highlight item details, pricing, heading text, and visual styles
                     </p>
                   </div>
 
-                  <form onSubmit={handleSaveAppearance} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div className="p-6 rounded-3xl bg-surface-container-lowest border border-surface-container/80 shadow-sm space-y-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
-                          Section Main Heading
-                        </label>
-                        <input
-                          type="text"
-                          value={highlightSettings.heading}
-                          onChange={(e) => setHighlightSettings({ ...highlightSettings, heading: e.target.value })}
-                          required
-                          className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
-                          Section Subtitle Description
-                        </label>
-                        <input
-                          type="text"
-                          value={highlightSettings.subtitle}
-                          onChange={(e) => setHighlightSettings({ ...highlightSettings, subtitle: e.target.value })}
-                          required
-                          className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
-                          Badge Tag Text
-                        </label>
-                        <input
-                          type="text"
-                          value={highlightSettings.badgeText}
-                          onChange={(e) => setHighlightSettings({ ...highlightSettings, badgeText: e.target.value })}
-                          required
-                          className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
-                          CTA Action Button Text
-                        </label>
-                        <input
-                          type="text"
-                          value={highlightSettings.ctaText}
-                          onChange={(e) => setHighlightSettings({ ...highlightSettings, ctaText: e.target.value })}
-                          required
-                          className="w-full px-3.5 py-2.5 bg-surface-container-low border border-surface-container-high rounded-xl text-on-surface text-sm focus:outline-none focus:border-primary"
-                        />
-                      </div>
-
-                      <div className="pt-2">
-                        <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
-                          Gradient Overlay Intensity
-                        </label>
-                        <div className="grid grid-cols-4 gap-2">
-                          {(['light', 'medium', 'dark', 'strong'] as const).map(intensity => (
-                            <button
-                              key={intensity}
-                              type="button"
-                              onClick={() => setHighlightSettings({ ...highlightSettings, overlayIntensity: intensity })}
-                              className={`py-2 px-2 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
-                                highlightSettings.overlayIntensity === intensity
-                                  ? 'bg-primary text-on-primary shadow-sm'
-                                  : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
-                              }`}
-                            >
-                              {intensity}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 pt-2">
-                        <input
-                          type="checkbox"
-                          id="overlayEnabled"
-                          checked={highlightSettings.overlayEnabled}
-                          onChange={(e) => setHighlightSettings({ ...highlightSettings, overlayEnabled: e.target.checked })}
-                          className="w-4 h-4 rounded text-primary focus:ring-primary cursor-pointer"
-                        />
-                        <label htmlFor="overlayEnabled" className="text-xs font-medium text-on-surface cursor-pointer">
-                          Enable dark bottom gradient overlay on cards
-                        </label>
-                      </div>
-
-                      <button
-                        type="submit"
-                        className="w-full py-3 mt-4 rounded-xl bg-primary-container text-on-primary font-bold text-sm shadow hover:brightness-105 cursor-pointer"
-                      >
-                        Save Appearance Settings
-                      </button>
-                    </div>
-
-                    {/* Live Simulation Preview Card */}
-                    <div className="p-6 rounded-3xl bg-surface-container-lowest border border-surface-container/80 shadow-sm flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between mb-4">
-                          <h3 className="text-sm font-bold text-on-surface">Live Student Homepage Preview</h3>
-                          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
-                            Interactive Demo
-                          </span>
-                        </div>
-
-                        {/* Simulated Hero Card */}
-                        <div className="relative h-64 rounded-2xl overflow-hidden border border-surface-container shadow-md">
-                          <img
-                            src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800"
-                            alt="Preview"
-                            className="w-full h-full object-cover"
-                          />
-
-                          {/* Dynamic Gradient Overlay */}
-                          {highlightSettings.overlayEnabled && (
-                            <div
-                              className={`absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent ${
-                                highlightSettings.overlayIntensity === 'light'
-                                  ? 'opacity-40'
-                                  : highlightSettings.overlayIntensity === 'medium'
-                                  ? 'opacity-70'
-                                  : highlightSettings.overlayIntensity === 'dark'
-                                  ? 'opacity-85'
-                                  : 'opacity-95'
-                              }`}
-                            />
-                          )}
-
-                          <div className="absolute bottom-4 left-4 right-4 text-white">
-                            <span className="inline-block bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded mb-1">
-                              {highlightSettings.badgeText}
-                            </span>
-                            <h4 className="text-lg font-bold drop-shadow leading-tight">
-                              Super Loaded Burger Feast
-                            </h4>
-                            <p className="text-xs text-white/90 drop-shadow line-clamp-1 mt-0.5">
-                              {highlightSettings.subtitle}
-                            </p>
-                            <div className="flex items-center justify-between mt-3">
-                              <span className="text-base font-bold text-amber-300">₹84</span>
-                              <button
-                                type="button"
-                                className="px-3 py-1 rounded-lg bg-white text-black font-bold text-xs"
-                              >
-                                {highlightSettings.ctaText}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <p className="text-[11px] text-on-surface-variant mt-4">
-                        Settings take effect immediately across all student and subscription member sessions upon saving.
-                      </p>
-                    </div>
-                  </form>
+                  {renderHighlightForm()}
                 </div>
               )}
 

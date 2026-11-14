@@ -14,7 +14,7 @@ export const AdminInventory: React.FC = () => {
 
   const filtered = menuItems.filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase()) ||
-                          item.station.toLowerCase().includes(search.toLowerCase());
+      item.station.toLowerCase().includes(search.toLowerCase());
     const matchesStation = selectedStation === 'All' || item.station === selectedStation;
     return matchesSearch && matchesStation;
   });
@@ -75,11 +75,10 @@ export const AdminInventory: React.FC = () => {
             <button
               key={st}
               onClick={() => setSelectedStation(st)}
-              className={`px-space-sm py-1.5 rounded-xl font-label-sm text-label-sm font-semibold whitespace-nowrap cursor-pointer ${
-                selectedStation === st
+              className={`px-space-sm py-1.5 rounded-xl font-label-sm text-label-sm font-semibold whitespace-nowrap cursor-pointer ${selectedStation === st
                   ? 'bg-primary-container text-on-primary font-bold shadow-sm'
                   : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
-              }`}
+                }`}
             >
               {st}
             </button>
@@ -109,9 +108,8 @@ export const AdminInventory: React.FC = () => {
                       <img
                         src={item.image}
                         alt={item.name}
-                        className={`w-12 h-12 rounded-xl object-cover flex-shrink-0 ${
-                          !item.inStock ? 'grayscale opacity-75' : ''
-                        }`}
+                        className={`w-12 h-12 rounded-xl object-cover flex-shrink-0 ${!item.inStock ? 'grayscale opacity-75' : ''
+                          }`}
                       />
                       <div>
                         <span className="font-title-md text-title-md text-on-surface font-bold block">
@@ -136,11 +134,16 @@ export const AdminInventory: React.FC = () => {
                           type="number"
                           value={editPrice}
                           onChange={(e) => setEditPrice(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSavePrice(item.id);
+                            if (e.key === 'Escape') setEditingId(null);
+                          }}
+                          autoFocus
                           className="w-20 px-2 py-1 rounded border text-sm"
                         />
                         <button
                           onClick={() => handleSavePrice(item.id)}
-                          className="px-2 py-1 rounded bg-primary-container text-on-primary text-xs font-bold"
+                          className="px-2 py-1 rounded bg-primary-container text-on-primary text-xs font-bold cursor-pointer"
                         >
                           OK
                         </button>
@@ -186,6 +189,11 @@ export const AdminInventory: React.FC = () => {
                           min="0"
                           value={editStockValue}
                           onChange={(e) => setEditStockValue(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSaveStock(item.id);
+                            if (e.key === 'Escape') setEditingStockId(null);
+                          }}
+                          autoFocus
                           className="w-14 px-1 py-0.5 rounded border text-xs text-center font-bold"
                         />
                         <button
@@ -251,11 +259,10 @@ export const AdminInventory: React.FC = () => {
                         </button>
                         <button
                           onClick={() => toggleItemStatus(item.id)}
-                          className={`px-3 py-1 rounded-lg font-label-sm text-label-sm font-bold cursor-pointer ${
-                            item.inStock
+                          className={`px-3 py-1 rounded-lg font-label-sm text-label-sm font-bold cursor-pointer ${item.inStock
                               ? 'bg-error-container text-on-error-container hover:bg-error hover:text-on-error'
                               : 'bg-secondary-container text-on-secondary-fixed-variant hover:bg-secondary hover:text-on-secondary'
-                          }`}
+                            }`}
                         >
                           {item.inStock ? 'Disable 86' : 'Enable'}
                         </button>

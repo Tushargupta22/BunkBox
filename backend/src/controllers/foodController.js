@@ -129,6 +129,16 @@ export const updateFood = async (req, res, next) => {
   try {
     const updateData = { ...req.body };
 
+    // Price sanitation
+    if (updateData.price !== undefined) {
+      const numPrice = Number(updateData.price);
+      if (!isNaN(numPrice) && numPrice >= 0) {
+        updateData.price = numPrice;
+      } else {
+        delete updateData.price;
+      }
+    }
+
     // Support restock delta if supplied (e.g. stockDelta: +20)
     if (updateData.stockDelta !== undefined) {
       const current = await Food.findById(req.params.id);
@@ -144,17 +154,22 @@ export const updateFood = async (req, res, next) => {
     if (updateData.stockCount !== undefined) {
       updateData.stockCount = Math.max(0, parseInt(updateData.stockCount, 10) || 0);
       if (updateData.stockCount === 0) {
-        // Requirement 3: stock = 0 must automatically mean Out of Stock
+        // stock = 0 automatically means Out of Stock
         updateData.isAvailable = false;
       } else if (updateData.isAvailable === undefined) {
         // If stock > 0 and availability wasn't explicitly set to false, activate
         updateData.isAvailable = true;
       }
-    } else if (updateData.isAvailable === true) {
-      // If setting isAvailable to true but current stock is 0, restock initial batch
-      const current = await Food.findById(req.params.id);
-      if (current && (current.stockCount || 0) <= 0) {
-        updateData.stockCount = 20;
+    }
+
+    if (updateData.isAvailable !== undefined) {
+      updateData.isAvailable = Boolean(updateData.isAvailable);
+      if (updateData.isAvailable === true) {
+        // If activating an item whose stock is currently 0, provide default batch of 20
+        const current = await Food.findById(req.params.id);
+        if (current && (current.stockCount || 0) <= 0 && updateData.stockCount === undefined) {
+          updateData.stockCount = 20;
+        }
       }
     }
 

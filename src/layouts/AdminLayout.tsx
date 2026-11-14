@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useStudent } from '../context/StudentContext';
 
 export const AdminLayout: React.FC = () => {
   const location = useLocation();
   const { user, isAdmin, isAuthenticated, isLoading, openAuthModal, logout } = useStudent();
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const adminLinks = [
     { label: 'Kitchen Live Board', path: '/admin', icon: 'dashboard' },
@@ -29,8 +30,8 @@ export const AdminLayout: React.FC = () => {
   // Access control: Protected Admin Route
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-surface text-on-surface flex flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-md w-full bg-surface-container-lowest border border-surface-container/80 p-8 rounded-3xl shadow-xl flex flex-col items-center">
+      <div className="min-h-screen bg-surface text-on-surface flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+        <div className="max-w-md w-full bg-surface-container-lowest border border-surface-container/80 p-5 sm:p-8 rounded-3xl shadow-xl flex flex-col items-center">
           <div className="w-16 h-16 rounded-2xl bg-primary-container/10 text-primary flex items-center justify-center mb-4">
             <span className="material-symbols-outlined text-3xl">admin_panel_settings</span>
           </div>
@@ -116,15 +117,35 @@ export const AdminLayout: React.FC = () => {
   // Authenticated Admin Dashboard Layout
   return (
     <div className="min-h-screen bg-surface text-on-surface flex">
-      {/* Fixed Admin Sidebar */}
-      <aside className="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col pt-space-lg pb-space-lg border-r border-surface-container/60">
-        <div className="px-space-lg mb-space-lg flex items-center gap-space-xs">
-          <img
-            src="/src/assets/logo.svg"
-            alt="JECRC Cafeteria Brand Logo"
-            className="h-7 w-auto object-contain"
-          />
-          <span className="font-headline-sm text-headline-sm text-primary font-bold ml-1">Admin Portal</span>
+      {/* Mobile Backdrop */}
+      {isMobileSidebarOpen && (
+        <div
+          onClick={() => setIsMobileSidebarOpen(false)}
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+        />
+      )}
+
+      {/* Admin Sidebar (Collapsible drawer on mobile, fixed w-64 on lg+) */}
+      <aside
+        className={`fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col pt-space-lg pb-space-lg border-r border-surface-container/60 transition-transform duration-300 lg:translate-x-0 ${
+          isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="px-space-lg mb-space-lg flex items-center justify-between">
+          <div className="flex items-center gap-space-xs">
+            <img
+              src="/src/assets/logo.svg"
+              alt="JECRC Cafeteria Brand Logo"
+              className="h-7 w-auto object-contain"
+            />
+            <span className="font-headline-sm text-headline-sm text-primary font-bold ml-1">Admin Portal</span>
+          </div>
+          <button
+            onClick={() => setIsMobileSidebarOpen(false)}
+            className="p-1 rounded-full text-on-surface-variant hover:text-on-surface lg:hidden"
+          >
+            <span className="material-symbols-outlined text-xl">close</span>
+          </button>
         </div>
 
         <nav className="flex-1 px-space-sm space-y-space-2xs">
@@ -134,6 +155,7 @@ export const AdminLayout: React.FC = () => {
               <Link
                 key={link.path}
                 to={link.path}
+                onClick={() => setIsMobileSidebarOpen(false)}
                 className={`flex items-center px-space-md py-space-sm rounded-xl font-label-lg text-label-lg transition-all ${
                   active
                     ? 'bg-primary-container text-on-primary font-bold shadow-sm'
@@ -150,6 +172,7 @@ export const AdminLayout: React.FC = () => {
         <div className="px-space-md pt-space-md border-t border-surface-container space-y-2">
           <Link
             to="/"
+            onClick={() => setIsMobileSidebarOpen(false)}
             className="flex items-center justify-center gap-space-xs w-full py-space-xs rounded-xl bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors"
           >
             <span className="material-symbols-outlined text-sm">arrow_back</span>
@@ -167,15 +190,23 @@ export const AdminLayout: React.FC = () => {
       </aside>
 
       {/* Main Admin Viewport */}
-      <div className="pl-64 flex-1 flex flex-col min-h-screen">
+      <div className="pl-0 lg:pl-64 flex-1 flex flex-col min-h-screen w-full min-w-0">
         {/* Top operational manager header */}
-        <header className="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg border-b border-surface-container/60">
-          <div className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface">
-            <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
-            <span>JECRC Central Kitchen Hub - Live Active</span>
+        <header className="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-surface-container-lowest/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-3 sm:px-space-lg border-b border-surface-container/60">
+          <div className="flex items-center gap-2 sm:gap-space-xs font-label-md text-label-md text-on-surface min-w-0">
+            <button
+              onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
+              className="p-1.5 rounded-xl hover:bg-surface-container text-on-surface lg:hidden shrink-0"
+              aria-label="Toggle Sidebar Menu"
+            >
+              <span className="material-symbols-outlined text-2xl">menu</span>
+            </button>
+            <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse shrink-0"></span>
+            <span className="hidden sm:inline truncate">JECRC Central Kitchen Hub - Live Active</span>
+            <span className="sm:hidden font-bold truncate">Kitchen Hub</span>
           </div>
-          <div className="flex items-center gap-space-sm">
-            <span className="px-space-xs py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold">
+          <div className="flex items-center gap-2 sm:gap-space-sm shrink-0">
+            <span className="hidden md:inline px-space-xs py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold">
               Admin: {user?.name || 'Authorized Manager'}
             </span>
             <div className="w-8 h-8 rounded-full bg-primary-container text-on-primary font-bold flex items-center justify-center text-xs shadow-sm uppercase">
@@ -191,7 +222,7 @@ export const AdminLayout: React.FC = () => {
           </div>
         </header>
 
-        <main className="w-full pt-16 flex-1 px-space-lg pb-space-2xl">
+        <main className="w-full pt-16 flex-1 px-3 sm:px-space-lg pb-space-xl sm:pb-space-2xl min-w-0 overflow-x-hidden">
           <Outlet />
         </main>
       </div>

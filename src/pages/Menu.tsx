@@ -86,7 +86,7 @@ export const Menu: React.FC = () => {
   return (
     <div className="w-full bg-surface min-h-screen">
       {/* Subtle Ambient Glow Orbs behind main content */}
-      <div className="relative w-full max-w-container-max mx-auto px-gutter-desktop py-space-lg">
+      <div className="relative w-full max-w-container-max mx-auto px-gutter-mobile sm:px-gutter-desktop py-4 sm:py-space-lg">
         <div className="absolute -top-16 left-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
         <div className="absolute top-96 right-10 w-80 h-80 bg-secondary-container/20 rounded-full blur-3xl pointer-events-none -z-10"></div>
 
@@ -96,33 +96,33 @@ export const Menu: React.FC = () => {
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
             {/* Search Input with focus-ring styling */}
             <div className="relative flex-1 max-w-2xl">
-              <div className="flex items-center w-full h-[52px] bg-surface-container-lowest rounded-full shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06)] px-space-md transition-all focus-within:shadow-[0_4px_24px_rgba(255,94,58,0.2)] border border-surface-container/60">
-                <span className="material-symbols-outlined text-outline text-2xl mr-space-xs">search</span>
+              <div className="flex items-center w-full h-[48px] sm:h-[52px] bg-surface-container-lowest rounded-full shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06)] px-3 sm:px-space-md transition-all focus-within:shadow-[0_4px_24px_rgba(255,94,58,0.2)] border border-surface-container/60">
+                <span className="material-symbols-outlined text-outline text-xl sm:text-2xl mr-1.5 sm:mr-space-xs shrink-0">search</span>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search delicious burgers, cold brew beverages, protein thalis..."
-                  className="w-full bg-transparent border-none outline-none font-body-md text-on-surface placeholder:text-on-surface-variant/70 text-body-md"
+                  placeholder="Search burgers, beverages, thalis..."
+                  className="w-full min-w-0 bg-transparent border-none outline-none font-body-md text-on-surface placeholder:text-on-surface-variant/70 text-body-sm sm:text-body-md"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="p-1 rounded-full text-on-surface-variant hover:text-on-surface"
+                    className="p-1 rounded-full text-on-surface-variant hover:text-on-surface shrink-0"
                   >
                     <span className="material-symbols-outlined text-lg">close</span>
                   </button>
                 )}
                 <button
-                  className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface-container text-on-surface-variant transition-colors ml-1"
+                  className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-surface-container text-on-surface-variant transition-colors ml-0.5 sm:ml-1 shrink-0"
                   title="Voice Search"
                 >
-                  <span className="material-symbols-outlined text-xl">mic</span>
+                  <span className="material-symbols-outlined text-lg sm:text-xl">mic</span>
                 </button>
-                <span className="text-outline-variant mx-1">|</span>
+                <span className="text-outline-variant mx-1 shrink-0">|</span>
                 <button
                   onClick={() => setVegOnly(!vegOnly)}
-                  className="flex items-center gap-1 px-space-xs py-1 rounded-full text-primary font-label-sm text-label-sm hover:bg-surface-container-low transition-colors font-bold"
+                  className="flex items-center gap-1 px-1.5 sm:px-space-xs py-1 rounded-full text-primary font-label-sm text-label-sm hover:bg-surface-container-low transition-colors font-bold shrink-0"
                 >
                   <span className="material-symbols-outlined text-sm">tune</span>
                   <span className="hidden sm:inline">Filters</span>
@@ -132,13 +132,13 @@ export const Menu: React.FC = () => {
 
             {/* Quick Status Pills / Express Pickup Banner */}
             <div className="flex items-center gap-space-xs flex-wrap">
-              <div className="flex items-center gap-space-xs px-space-sm py-2 rounded-full bg-surface-container-lowest shadow-sm border border-surface-container/60">
-                <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-ping"></span>
-                <span className="font-label-sm text-label-sm text-on-surface">Kitchen Status:</span>
-                <span className="font-label-md text-label-md text-secondary font-bold">Optimal (Queue: ~7m)</span>
+              <div className="flex items-center gap-1.5 sm:gap-space-xs px-2.5 sm:px-space-sm py-1.5 sm:py-2 rounded-full bg-surface-container-lowest shadow-sm border border-surface-container/60 text-xs sm:text-label-sm">
+                <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-secondary animate-ping shrink-0"></span>
+                <span className="font-label-sm text-on-surface">Kitchen Status:</span>
+                <span className="font-label-md text-secondary font-bold">Optimal (Queue: ~7m)</span>
               </div>
-              <div className="flex items-center gap-space-xs px-space-sm py-2 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm shadow-sm font-bold">
-                <span className="material-symbols-outlined text-sm">bolt</span>
+              <div className="flex items-center gap-1 sm:gap-space-xs px-2.5 sm:px-space-sm py-1.5 sm:py-2 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-xs sm:text-label-sm shadow-sm font-bold">
+                <span className="material-symbols-outlined text-sm shrink-0">bolt</span>
                 <span>Express Pass Active</span>
               </div>
             </div>
@@ -228,7 +228,7 @@ export const Menu: React.FC = () => {
           {/* 8-Column Food Catalogue */}
           <section className="xl:col-span-8 flex flex-col gap-space-lg">
             {/* Section Header with Meta counters */}
-            <div className="flex items-baseline justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-0">
               <div>
                 <span className="font-label-sm text-label-sm text-primary uppercase tracking-widest font-bold">
                   Chef's Fresh Station
@@ -254,7 +254,7 @@ export const Menu: React.FC = () => {
                 ))}
               </div>
             ) : filteredItems.length === 0 ? (
-              <div className="p-space-2xl bg-surface-container-lowest rounded-3xl text-center shadow-sm">
+              <div className="p-6 sm:p-space-2xl bg-surface-container-lowest rounded-3xl text-center shadow-sm">
                 <span className="material-symbols-outlined text-5xl text-outline mb-2">fastfood</span>
                 <h3 className="font-title-lg text-title-lg text-on-surface font-bold">No items found</h3>
                 <p className="font-body-md text-body-md text-on-surface-variant mt-1">
@@ -283,7 +283,7 @@ export const Menu: React.FC = () => {
             )}
 
             {/* Fresh Kitchen Promise Banner */}
-            <div className="flex flex-col sm:flex-row items-center gap-space-md p-space-lg rounded-2xl bg-surface-container-low shadow-sm mt-space-md border border-surface-container/60">
+            <div className="flex flex-col sm:flex-row items-center gap-space-md p-4 sm:p-space-lg rounded-2xl bg-surface-container-low shadow-sm mt-space-md border border-surface-container/60">
               <div className="w-12 h-12 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 shadow-md">
                 <span className="material-symbols-outlined text-2xl">eco</span>
               </div>

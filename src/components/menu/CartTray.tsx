@@ -108,7 +108,7 @@ export const CartTray: React.FC<CartTrayProps> = ({ isDrawer, onClose }) => {
   };
 
   const content = (
-    <div className="flex flex-col gap-space-md bg-surface-container-lowest shadow-[0_12px_32px_-4px_rgba(15,23,42,0.08)] p-space-lg border border-surface-container/60 rounded-3xl">
+    <div className="flex flex-col gap-space-md bg-surface-container-lowest shadow-[0_12px_32px_-4px_rgba(15,23,42,0.08)] p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl">
       {/* Tray Header */}
       <div className="flex justify-between items-center pb-space-xs">
         <div className="flex items-center gap-space-xs">
@@ -271,27 +271,27 @@ export const CartTray: React.FC<CartTrayProps> = ({ isDrawer, onClose }) => {
             <span className="font-semibold">-₹{couponDiscount}</span>
           </div>
         )}
-        <div className="flex justify-between text-on-surface-variant">
+        <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-1 text-on-surface-variant">
           <span className="flex items-center gap-1">
             <span>Campus Tech &amp; Packaging Fee</span>
             <span className="text-outline-variant line-through">₹15</span>
           </span>
-          <span className="font-bold text-secondary">FREE (Dining Club Benefit)</span>
+          <span className="font-bold text-secondary shrink-0">FREE (Dining Club)</span>
         </div>
 
         {/* Grand Total Bar */}
-        <div className="flex justify-between items-baseline bg-surface-container-low mt-space-xs p-space-sm pt-space-xs rounded-xl">
-          <div>
+        <div className="flex justify-between items-baseline bg-surface-container-low mt-space-xs p-3 sm:p-space-sm pt-space-xs rounded-xl gap-2">
+          <div className="min-w-0">
             <span className="font-headline-sm font-bold text-headline-sm text-on-surface">
               To Pay: ₹{total}
             </span>
             <div className="flex items-center gap-1 mt-0.5 font-label-sm font-bold text-label-sm text-secondary">
-              <span className="text-sm material-symbols-outlined">savings</span>
-              <span>You saved ₹{plusDiscount + milestoneDiscount + couponDiscount + 15} on this meal!</span>
+              <span className="text-sm material-symbols-outlined shrink-0">savings</span>
+              <span className="truncate">Saved ₹{plusDiscount + milestoneDiscount + couponDiscount + 15} on meal!</span>
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="text-right shrink-0">
             <span className="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full font-label-sm font-bold text-label-sm">
               🪙 +{earnedPoints} pts
             </span>
@@ -303,13 +303,13 @@ export const CartTray: React.FC<CartTrayProps> = ({ isDrawer, onClose }) => {
       <button
         onClick={handleCheckout}
         disabled={items.length === 0 || isProcessing}
-        className={`w-full h-14 rounded-full bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-title-lg flex items-center justify-between px-space-lg shadow-[0_8px_20px_rgba(255,94,58,0.35)] hover:shadow-[0_12px_28px_rgba(255,94,58,0.45)] transition-all transform active:scale-95 group cursor-pointer ${
+        className={`w-full h-14 rounded-full bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-title-lg flex items-center justify-between px-4 sm:px-space-lg shadow-[0_8px_20px_rgba(255,94,58,0.35)] hover:shadow-[0_12px_28px_rgba(255,94,58,0.45)] transition-all transform active:scale-95 group cursor-pointer ${
           items.length === 0 ? 'opacity-50 pointer-events-none' : ''
         }`}
       >
         <div className="flex flex-col text-left">
           <span className="opacity-90 font-label-sm text-label-sm leading-tight">Total Payable</span>
-          <span className="font-bold text-lg leading-tight">₹{total}.00</span>
+          <span className="font-bold text-base sm:text-lg leading-tight">₹{total}.00</span>
         </div>
         <div className="flex items-center gap-1 font-bold">
           <span>{isProcessing ? 'Firing Order...' : 'Pay & Pickup'}</span>
@@ -320,9 +320,9 @@ export const CartTray: React.FC<CartTrayProps> = ({ isDrawer, onClose }) => {
       </button>
 
       {/* Security & Razorpay Badge */}
-      <div className="flex justify-center items-center gap-space-xs pt-1 font-label-sm text-label-sm text-on-surface-variant">
-        <span className="text-secondary text-sm material-symbols-outlined">verified_user</span>
-        <span>Secured with Razorpay Campus UPI &amp; Student ID Card</span>
+      <div className="flex justify-center items-center text-center gap-space-xs pt-1 font-label-sm text-label-sm text-on-surface-variant">
+        <span className="text-secondary text-sm material-symbols-outlined shrink-0">verified_user</span>
+        <span className="text-[11px] sm:text-label-sm">Secured with Razorpay Campus UPI &amp; Student ID Card</span>
       </div>
     </div>
   );
@@ -330,7 +330,7 @@ export const CartTray: React.FC<CartTrayProps> = ({ isDrawer, onClose }) => {
   if (isDrawer) {
     return (
       <div className="z-50 fixed inset-0 flex justify-end bg-on-surface/40 backdrop-blur-sm animate-in duration-200 fade-in">
-        <div className="bg-surface shadow-2xl p-4 w-full max-w-md h-full overflow-y-auto">
+        <div className="bg-surface shadow-2xl p-2 sm:p-4 w-full max-w-md h-full overflow-y-auto">
           {content}
         </div>
       </div>

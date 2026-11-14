@@ -272,7 +272,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
         user,
         token,
         isAuthenticated: !!token && !!user,
-        isAdmin: user?.role === 'admin',
+        isAdmin: user?.role === 'admin' || user?.role === 'owner',
         isLoading,
         isAuthModalOpen,
         isEditProfileOpen,

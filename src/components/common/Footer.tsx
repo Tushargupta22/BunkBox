@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="w-full bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] py-space-2xl mt-space-3xl border-t border-surface-container/60">
-      <div className="max-w-container-max mx-auto px-gutter-desktop flex flex-col md:flex-row justify-between items-center gap-space-lg">
+    <footer className="w-full bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] py-8 sm:py-space-2xl mt-12 sm:mt-space-3xl border-t border-surface-container/60">
+      <div className="max-w-container-max mx-auto px-gutter-mobile sm:px-gutter-desktop flex flex-col md:flex-row justify-between items-center gap-space-md sm:gap-space-lg">
         <div className="flex items-center gap-space-xs">
           <img
             src="/src/assets/logo.svg"
