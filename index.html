@@ -8,9 +8,7 @@
     <meta name="description" content="BUNKBOX campus quick-commerce — order meals, cold coffee, snacks, and campus essentials with Meal Pass savings and BunkPoints rewards." />
     <script>
       try {
-        if (localStorage.getItem('bunkbox-theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
+        document.documentElement.classList.remove('dark');
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -4,7 +4,6 @@ import { useAdminKitchen } from '../context/AdminKitchenContext';
 import { MenuItem } from '../data/mockData';
 import { BUNKBOX_CATEGORIES, CategoryGrid } from '../components/bunkbox/CategoryGrid';
 import { BunkProductCard } from '../components/bunkbox/BunkProductCard';
-import { CampusSearchBar } from '../components/bunkbox/CampusSearchBar';
 
 type AisleKey = 'all' | 'food' | 'campus' | 'night';
 
@@ -182,8 +181,6 @@ export const Menu: React.FC = () => {
             </button>
           </div>
         </div>
-
-        <CampusSearchBar value={query} onChange={handleSearch} onSubmit={handleSearch} className="hidden sm:flex max-w-lg" />
       </section>
 
       {/* 3x3 Mobile / 9-Col Desktop Category Tiles */}

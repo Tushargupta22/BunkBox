@@ -111,7 +111,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ slides }) => {
                   )}
                 </div>
 
-                <div className="max-w-md p-gutter-md sm:p-gutter-lg rounded-xl bg-redesign-light-surface/95 dark:bg-redesign-dark-surface/95 backdrop-blur-sm border border-redesign-light-border dark:border-redesign-dark-border shadow-lg flex flex-col gap-gutter-xs">
+                <div className="max-w-md p-gutter-md sm:p-gutter-lg rounded-xl bg-redesign-light-surface dark:bg-redesign-dark-surface border border-redesign-light-border dark:border-redesign-dark-border shadow-lg flex flex-col gap-gutter-xs">
                   <h1 className="font-headline text-headline-md sm:text-headline-lg text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
                     {slide.title}
                   </h1>

@@ -60,8 +60,8 @@ export const SignUp: React.FC = () => {
     <div className="relative min-h-screen w-full bg-[#FFFDF5] dark:bg-[#120F0C] text-[#222222] dark:text-[#F5F5F7] font-jakarta antialiased flex items-center justify-center px-4 sm:px-8 py-8 sm:py-10 overflow-x-hidden transition-colors duration-200">
       <FoodDoodleBg idPrefix="signup" strokeColor="#FFB938" className="opacity-[0.18] dark:opacity-[0.10]" />
 
-      {/* Top Navigation Utilities */}
-      <div className="absolute top-4 inset-x-4 sm:inset-x-8 z-20 flex items-center justify-between">
+      {/* Top Navigation Utilities (Desktop only — matches Stitch mobile 1:1) */}
+      <div className="hidden lg:flex absolute top-4 inset-x-8 z-20 items-center justify-between">
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF]/80 dark:bg-[#1B1916] border border-[#EFE9D8] dark:border-[#38332B] text-[13px] font-semibold text-[#222222] dark:text-[#F5F5F7]"
@@ -72,11 +72,11 @@ export const SignUp: React.FC = () => {
         <ThemeToggle compact />
       </div>
 
-      {/* Responsive Container: Stacked on Mobile, Two-Column on Laptop */}
-      <main className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center mt-10 lg:mt-0">
+      {/* Responsive Container: Direct on cream canvas on Mobile, Two-Column Card on Laptop */}
+      <main className="relative z-10 w-full max-w-[430px] lg:max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-center">
         {/* Brand + 3D Illustration */}
-        <section className="lg:col-span-5 flex flex-col items-center text-center lg:items-start lg:text-left gap-4 lg:gap-6">
-          <Link to="/" className="flex items-center gap-3">
+        <section className="lg:col-span-5 flex flex-col items-center text-center lg:items-start lg:text-left gap-2.5 lg:gap-6">
+          <Link to="/" className="hidden lg:flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-[#171923] border border-[#FFE8B8] dark:border-[#38332B] p-1 flex items-center justify-center shrink-0">
               <img
                 src="/assets/stitch/bunkbox-logo.png"
@@ -89,26 +89,26 @@ export const SignUp: React.FC = () => {
             </span>
           </Link>
 
-          <div className="w-full max-w-xs sm:max-w-sm rounded-3xl overflow-hidden shadow-[0_20px_50px_-12px_rgba(244,123,32,0.22)] border border-[#FFE8B8] dark:border-[#38332B] bg-[#FFFDF5] dark:bg-[#1B1916]">
+          <div className="w-40 h-28 lg:w-full lg:max-w-sm lg:h-64 rounded-2xl lg:rounded-3xl overflow-hidden shadow-[0_10px_28px_-8px_rgba(244,123,32,0.22)] border border-[#FFE8B8] dark:border-[#38332B] bg-[#FFFDF5] dark:bg-[#1B1916]">
             <img
               src="/assets/stitch/auth-3d-food-hero.jpg"
               alt="3D burger, fries and drink illustration"
-              className="w-full h-44 sm:h-56 lg:h-64 object-cover"
+              className="w-full h-full object-cover"
             />
           </div>
 
-          <div className="flex flex-col gap-1.5 lg:gap-2">
-            <h1 className="font-outfit font-extrabold text-[28px] lg:text-[36px] leading-tight tracking-tight text-[#222222] dark:text-[#F5F5F7]">
+          <div className="flex flex-col gap-1 lg:gap-2">
+            <h1 className="font-outfit font-extrabold text-[26px] lg:text-[36px] leading-tight tracking-tight text-[#222222] dark:text-[#F5F5F7]">
               Create Your Account
             </h1>
-            <p className="text-[14px] lg:text-[15px] text-[#555555] dark:text-[#A3A3A3]">
+            <p className="text-[13px] lg:text-[15px] text-[#555555] dark:text-[#A3A3A3]">
               Join BunkBox and enjoy food on your campus.
             </p>
           </div>
         </section>
 
-        {/* Registration Card */}
-        <section className="lg:col-span-7 rounded-3xl bg-[#FFFFFF] dark:bg-[#1B1916] border border-[#EFE9D8] dark:border-[#38332B] shadow-[0_24px_60px_-16px_rgba(34,34,34,0.08)] dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] p-6 sm:p-8 flex flex-col gap-5">
+        {/* Registration Card (Borderless on mobile, elevated card on laptop) */}
+        <section className="lg:col-span-7 lg:rounded-3xl lg:bg-[#FFFFFF] lg:dark:bg-[#1B1916] lg:border lg:border-[#EFE9D8] lg:dark:border-[#38332B] lg:shadow-[0_24px_60px_-16px_rgba(34,34,34,0.08)] lg:dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] p-0 lg:p-8 flex flex-col gap-3.5 lg:gap-5">
           {error && (
             <div role="alert" className="p-3 rounded-2xl bg-berry-soft text-berry-on-soft text-[13px] font-semibold">
               {error}
