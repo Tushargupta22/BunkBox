@@ -53,6 +53,12 @@ export const BunkProductCard: React.FC<BunkProductCardProps> = ({
             src={item.image || '/assets/stitch/smash-burger.jpg'}
             alt={item.name}
             loading="lazy"
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (!target.src.endsWith('/assets/stitch/smash-burger.jpg')) {
+                target.src = '/assets/stitch/smash-burger.jpg';
+              }
+            }}
             className="w-24 h-24 sm:w-28 sm:h-28 object-cover"
           />
           {computedBadge && (
@@ -120,7 +126,7 @@ export const BunkProductCard: React.FC<BunkProductCardProps> = ({
   return (
     <article
       className={`h-full ${
-        compact ? 'p-gutter-sm' : 'p-gutter-md'
+        compact ? 'p-gutter-sm' : 'p-gutter-sm sm:p-gutter-md'
       } rounded-xl bg-redesign-light-surface dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex flex-col justify-between gap-gutter-xs sm:gap-gutter-sm transition-colors duration-200`}
     >
       <div className="flex flex-col gap-gutter-xs">
@@ -129,7 +135,13 @@ export const BunkProductCard: React.FC<BunkProductCardProps> = ({
             src={item.image || '/assets/stitch/peri-peri-fries.jpg'}
             alt={item.name}
             loading="lazy"
-            className={`w-full ${compact ? 'h-28' : 'h-36 sm:h-40 lg:h-44'} object-cover`}
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (!target.src.endsWith('/assets/stitch/peri-peri-fries.jpg')) {
+                target.src = '/assets/stitch/peri-peri-fries.jpg';
+              }
+            }}
+            className={`w-full ${compact ? 'h-28' : 'h-28 sm:h-40 lg:h-44'} object-cover`}
           />
           {computedBadge && (
             <span className={`absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-gutter-xs sm:px-gutter-sm py-0.5 rounded-full font-label text-[11px] leading-[14px] tabular-nums ${badgeClass}`}>

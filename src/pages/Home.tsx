@@ -4,7 +4,7 @@ import { useStudent } from '../context/StudentContext';
 import { useAdminKitchen } from '../context/AdminKitchenContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-import { dealsApi, Deal, HighlightSettings } from '../services/api';
+import { dealsApi, offerApi, Deal, HighlightSettings, BackendOffer } from '../services/api';
 import { HeroCarousel, HeroSlide } from '../components/bunkbox/HeroCarousel';
 import { MealPassCard } from '../components/bunkbox/MealPassCard';
 import { CategoryGrid } from '../components/bunkbox/CategoryGrid';
@@ -42,6 +42,7 @@ export const Home: React.FC = () => {
 
   const [ownerDeals, setOwnerDeals] = useState<Deal[]>([]);
   const [highlightSettings, setHighlightSettings] = useState<HighlightSettings | null>(null);
+  const [activeOffers, setActiveOffers] = useState<BackendOffer[]>([]);
   const [loadingDeals, setLoadingDeals] = useState(true);
 
   useEffect(() => {
@@ -49,14 +50,17 @@ export const Home: React.FC = () => {
     Promise.all([
       dealsApi.getTodaysHighlights().catch(() => null),
       dealsApi.getActiveDeals().catch(() => null),
+      offerApi.getOffers().catch(() => null),
     ])
-      .then(([hlRes, activeRes]) => {
+      .then(([hlRes, activeRes, offersRes]) => {
         if (!mounted) return;
         if (hlRes?.settings) setHighlightSettings(hlRes.settings);
         const mergedMap = new Map<string, Deal>();
         for (const d of hlRes?.deals || []) mergedMap.set(d._id, d);
         for (const d of activeRes?.deals || []) mergedMap.set(d._id, d);
         setOwnerDeals([...mergedMap.values()].filter((d) => d.isActive !== false));
+        const liveOffers = (offersRes?.offers || []).filter((o) => o.isActive !== false);
+        setActiveOffers(liveOffers);
       })
       .finally(() => {
         if (mounted) setLoadingDeals(false);
@@ -66,16 +70,18 @@ export const Home: React.FC = () => {
     };
   }, []);
 
-  // Build Hero Carousel slides from real owner CMS deals/highlights; fallback ONLY to Stitch brand visual when 0 owner promos exist
+  // Build Hero Carousel slides from real owner CMS deals, highlight settings, and live MongoDB offers
   const heroSlides: HeroSlide[] = useMemo(() => {
-    const eligible = ownerDeals.filter((d) => {
+    const slides: HeroSlide[] = [];
+
+    const eligibleDeals = ownerDeals.filter((d) => {
       if (d.availableFor === 'subscriber') return student.isPlusMember;
       return true;
     });
 
-    if (eligible.length > 0) {
-      return eligible.map((d) => ({
-        id: d._id,
+    for (const d of eligibleDeals) {
+      slides.push({
+        id: `deal-${d._id}`,
         title: d.title,
         subtitle: d.description || 'Limited campus drop — order fresh from BUNKBOX.',
         badge: d.discountPercentage ? `${d.discountPercentage}% OFF` : d.showInHighlights ? 'HIGHLIGHT' : 'FEATURED DEAL',
@@ -84,28 +90,43 @@ export const Home: React.FC = () => {
         originalPrice: d.originalPrice > 0 ? d.originalPrice : undefined,
         ctaText: 'Order Now',
         ctaTo: '/menu',
-        image: d.image || highlightSettings?.backgroundImage || '/assets/stitch/pizza-coffee-combo.jpg',
-      }));
+        image: d.image || highlightSettings?.backgroundImage || highlightSettings?.image || '/assets/stitch/pizza-coffee-combo.jpg',
+      });
     }
 
-    if (highlightSettings && highlightSettings.isActive !== false && highlightSettings.heading) {
-      return [
-        {
-          id: highlightSettings._id || 'owner-highlight',
-          title: highlightSettings.heading || highlightSettings.title || 'BUNKBOX Campus Specials',
-          subtitle: highlightSettings.subtitle || highlightSettings.description || 'Fresh meals & brews delivered between lectures.',
-          badge: highlightSettings.badgeText || highlightSettings.badge || 'CAMPUS PICK',
-          scheduleLabel: countdown,
-          price: highlightSettings.price > 0 ? highlightSettings.price : undefined,
-          originalPrice: highlightSettings.originalPrice || undefined,
-          ctaText: highlightSettings.ctaText || 'Explore Menu',
-          ctaTo: '/menu',
-          image: highlightSettings.backgroundImage || highlightSettings.image || '/assets/stitch/pizza-coffee-combo.jpg',
-        },
-      ];
+    if (highlightSettings && highlightSettings.isActive !== false && (highlightSettings.heading || highlightSettings.name)) {
+      slides.push({
+        id: `hl-${highlightSettings._id || 'owner-highlight'}`,
+        title: highlightSettings.name || highlightSettings.heading || highlightSettings.title || 'BUNKBOX Campus Specials',
+        subtitle: highlightSettings.subtitle || highlightSettings.description || 'Fresh meals & brews delivered between lectures.',
+        badge: highlightSettings.badgeText || highlightSettings.badge || 'CAMPUS PICK',
+        scheduleLabel: countdown,
+        price: highlightSettings.price && highlightSettings.price > 0 ? highlightSettings.price : undefined,
+        originalPrice: highlightSettings.originalPrice || undefined,
+        ctaText: highlightSettings.ctaText || 'Order Now',
+        ctaTo: '/menu',
+        image: highlightSettings.backgroundImage || highlightSettings.image || '/assets/stitch/pizza-coffee-combo.jpg',
+      });
     }
 
-    // Approved Stitch fallback brand visual when 0 active owner promotions exist
+    // Include real active MongoDB offers as carousel slides when owner CMS has fewer than 5 slides
+    for (const offer of activeOffers) {
+      if (slides.length >= 5) break;
+      slides.push({
+        id: `offer-${offer._id}`,
+        title: offer.title,
+        subtitle: offer.description || `Use code ${offer.couponCode} at checkout${offer.minimumOrder ? ` (min ₹${offer.minimumOrder})` : ''}.`,
+        badge: offer.discountType === 'percentage' ? `${offer.discount}% OFF` : `FLAT ₹${offer.discount} OFF`,
+        scheduleLabel: offer.couponCode || countdown,
+        ctaText: 'Apply in Menu',
+        ctaTo: '/menu',
+        image: offer.image || '/assets/stitch/pizza-coffee-combo.jpg',
+      });
+    }
+
+    if (slides.length > 0) return slides;
+
+    // Approved Stitch fallback brand visual only when backend has 0 deals, highlights, and offers
     return [
       {
         id: 'stitch-fallback-hero',
@@ -118,7 +139,18 @@ export const Home: React.FC = () => {
         image: '/assets/stitch/pizza-coffee-combo.jpg',
       },
     ];
-  }, [ownerDeals, highlightSettings, student.isPlusMember, countdown]);
+  }, [ownerDeals, highlightSettings, activeOffers, student.isPlusMember, countdown]);
+
+  const topCouponCode = activeOffers[0]?.couponCode;
+
+  const handleCopyCoupon = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast(`Coupon ${code} copied — apply it in Cart!`);
+    } catch {
+      showToast(`Use code ${code} at checkout`, 'info');
+    }
+  };
 
   // Filter out legacy test-token records from visual storefront while keeping DB untouched
   const liveFoods = useMemo(
@@ -253,7 +285,7 @@ export const Home: React.FC = () => {
               ))
             ) : hotDeals.length > 0 ? (
               hotDeals.map((item, idx) => (
-                <div key={item.id} className={idx === 2 ? 'hidden md:block h-full' : 'h-full'}>
+                <div key={item.id} className="h-full">
                   <BunkProductCard
                     item={item}
                     badgeTone={idx === 0 ? 'mint' : idx === 1 ? 'berry' : 'mint'}
@@ -274,11 +306,20 @@ export const Home: React.FC = () => {
                 <img
                   src="/assets/stitch/exam-survival-kit.jpg"
                   alt="Exam survival kit with cold coffee, snacks, and stationery"
-                  className="w-full h-36 object-cover"
+                  className="w-full h-28 object-cover"
                 />
                 <span className="absolute top-1.5 left-1.5 px-gutter-xs py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-[11px]">
                   EXAM KIT
                 </span>
+                {topCouponCode && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCoupon(topCouponCode)}
+                    className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-redesign-dark-surface/90 font-mono text-[10px] text-indigo-bright"
+                  >
+                    {topCouponCode}
+                  </button>
+                )}
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="text-label-sm text-indigo-brand dark:text-indigo-bright">Late Night</span>
@@ -293,7 +334,7 @@ export const Home: React.FC = () => {
                 to="/menu?cat=cafe"
                 className="w-full inline-flex items-center justify-center px-gutter-sm py-1.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm active:scale-95 transition-transform"
               >
-                Explore Cafe
+                Shop Kits
               </Link>
             </article>
           </div>
@@ -307,11 +348,22 @@ export const Home: React.FC = () => {
                 className="w-full h-44 object-cover"
               />
               <span className="absolute top-2 left-2 px-gutter-sm py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm">
-                EXAM FUEL
+                EXAM KIT
               </span>
-              <span className="absolute top-2 right-2 px-gutter-sm py-0.5 rounded-full bg-redesign-dark-surface/90 font-mono text-mono-sm text-indigo-bright">
-                CAMPUS
-              </span>
+              {topCouponCode ? (
+                <button
+                  type="button"
+                  onClick={() => handleCopyCoupon(topCouponCode)}
+                  title={`Click to copy coupon ${topCouponCode}`}
+                  className="absolute top-2 right-2 px-gutter-sm py-0.5 rounded-full bg-redesign-dark-surface/90 font-mono text-mono-sm text-indigo-bright hover:opacity-90"
+                >
+                  {topCouponCode}
+                </button>
+              ) : (
+                <span className="absolute top-2 right-2 px-gutter-sm py-0.5 rounded-full bg-redesign-dark-surface/90 font-mono text-mono-sm text-indigo-bright">
+                  CAMPUS
+                </span>
+              )}
             </div>
             <div className="flex flex-col gap-gutter-xs">
               <span className="text-label-sm text-indigo-brand dark:text-indigo-bright">Study Break</span>
@@ -340,6 +392,12 @@ export const Home: React.FC = () => {
               <img
                 src={specialThali.image || '/assets/stitch/special-campus-thali.jpg'}
                 alt={specialThali.name}
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (!target.src.endsWith('/assets/stitch/special-campus-thali.jpg')) {
+                    target.src = '/assets/stitch/special-campus-thali.jpg';
+                  }
+                }}
                 className="w-20 h-20 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-lg object-cover shrink-0"
               />
               <div className="flex-1 min-w-0 flex flex-col gap-1">
@@ -403,16 +461,85 @@ export const Home: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm lg:gap-gutter-lg items-stretch">
-          {trendingItems.map((item, idx) => (
-            <BunkProductCard
-              key={item.id}
-              item={item}
-              horizontal
-              badgeTone={idx % 3 === 0 ? 'blue' : idx % 3 === 1 ? 'mint' : 'berry'}
-            />
-          ))}
+          {isLoadingMenu ? (
+            Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-32 rounded-xl bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border animate-pulse"
+              />
+            ))
+          ) : (
+            trendingItems.map((item, idx) => (
+              <BunkProductCard
+                key={item.id}
+                item={item}
+                horizontal
+                badgeTone={idx % 3 === 0 ? 'blue' : idx % 3 === 1 ? 'mint' : 'berry'}
+              />
+            ))
+          )}
         </div>
       </section>
+
+      {/* 7. Active Campus Offers & Coupons (Live from MongoDB) */}
+      {activeOffers.length > 0 && (
+        <section id="campus-offers-section" aria-labelledby="offers-heading" className="flex flex-col gap-gutter-sm lg:gap-gutter-md">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <div className="flex items-center gap-gutter-xs lg:gap-gutter-sm">
+              <h2 id="offers-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                Campus Coupons &amp; Offers
+              </h2>
+              <span className="px-gutter-sm py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm tabular-nums">
+                {activeOffers.length} Live
+              </span>
+            </div>
+            <Link to="/rewards-plus" className="font-label text-label-sm text-indigo-brand dark:text-indigo-bright">
+              Meal Pass
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
+            {activeOffers.slice(0, 4).map((offer) => (
+              <article
+                key={offer._id}
+                className="h-full p-gutter-md rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex flex-col justify-between gap-gutter-sm"
+              >
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-gutter-xs py-0.5 rounded-full bg-indigo-soft text-indigo-on-soft font-label text-[11px] truncate">
+                      {offer.discountType === 'percentage' ? `${offer.discount}% OFF` : `FLAT ₹${offer.discount} OFF`}
+                    </span>
+                    {offer.minimumOrder ? (
+                      <span className="text-[11px] text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums shrink-0">
+                        Min ₹{offer.minimumOrder}
+                      </span>
+                    ) : null}
+                  </div>
+                  <h3 className="font-title text-title-sm text-redesign-light-on-surface dark:text-redesign-dark-on-surface line-clamp-1 mt-1">
+                    {offer.title}
+                  </h3>
+                  <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant line-clamp-2">
+                    {offer.description}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-gutter-xs border-t border-redesign-light-border dark:border-redesign-dark-border">
+                  <span className="font-mono text-mono-sm text-indigo-brand dark:text-indigo-bright tabular-nums truncate">
+                    {offer.couponCode}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCoupon(offer.couponCode)}
+                    className="px-gutter-sm py-1 rounded-full bg-apple-blue-brand dark:bg-apple-blue-bright text-apple-blue-on-brand dark:text-apple-blue-on-bright font-label text-label-sm active:scale-95 transition-transform shrink-0"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

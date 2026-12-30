@@ -65,10 +65,11 @@ export const Menu: React.FC = () => {
   const foodAisleItems = useMemo(
     () =>
       filteredFoods.filter((f) => {
+        if (selectedCat && selectedCat !== 'all') return true;
         const isNight = matchesCategory(f, ['ice', 'sundae', 'waffle', 'dessert', 'sweet', 'brownie', 'cake']);
         return !isNight;
       }),
-    [filteredFoods]
+    [filteredFoods, selectedCat]
   );
 
   const nightAisleItems = useMemo(

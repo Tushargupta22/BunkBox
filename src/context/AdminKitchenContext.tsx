@@ -142,11 +142,11 @@ export const AdminKitchenProvider: React.FC<{ children: React.ReactNode }> = ({ 
     fetchTickets();
   }, [fetchMenu, fetchTickets]);
 
-  // Real-time student & admin menu sync every 3 seconds
+  // Real-time student & admin menu sync every 30 seconds (prevents hammering serverless API)
   useEffect(() => {
     const timer = setInterval(() => {
       fetchMenu();
-    }, 3000);
+    }, 30000);
     return () => clearInterval(timer);
   }, [fetchMenu]);
 
