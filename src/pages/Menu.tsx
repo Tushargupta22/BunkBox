@@ -10,7 +10,10 @@ type AisleKey = 'all' | 'food' | 'campus' | 'night';
 
 const matchesCategory = (item: MenuItem, keywords: string[]) => {
   const hay = `${item.name} ${item.category} ${item.description}`.toLowerCase();
-  return keywords.some((kw) => hay.includes(kw));
+  return keywords.some((kw) => {
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`\\b${escaped}\\b`, 'i').test(hay);
+  });
 };
 
 export const Menu: React.FC = () => {
@@ -180,7 +183,7 @@ export const Menu: React.FC = () => {
           </div>
         </div>
 
-        <CampusSearchBar value={query} onChange={handleSearch} onSubmit={handleSearch} className="max-w-lg" />
+        <CampusSearchBar value={query} onChange={handleSearch} onSubmit={handleSearch} className="hidden sm:flex max-w-lg" />
       </section>
 
       {/* 3x3 Mobile / 9-Col Desktop Category Tiles */}

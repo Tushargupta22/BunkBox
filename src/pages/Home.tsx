@@ -221,7 +221,7 @@ export const Home: React.FC = () => {
     <div className="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg lg:py-gutter-xl flex flex-col gap-gutter-xl lg:gap-section">
       {/* 1. Unified Full-Width Promotional Hero Carousel */}
       <section id="unified-hero-section" aria-label="Featured campus promotions">
-        {loadingDeals && heroSlides.length === 0 ? (
+        {loadingDeals ? (
           <div className="h-64 sm:h-72 lg:h-80 rounded-xl bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border animate-pulse" />
         ) : (
           <HeroCarousel slides={heroSlides} />
