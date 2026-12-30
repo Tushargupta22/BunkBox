@@ -48,7 +48,7 @@ export const BunkBoxHeader: React.FC = () => {
                   location_on
                 </span>
                 <span className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant truncate">
-                  Campus Hub · Block B
+                  JECRC · Block B, 204
                 </span>
                 <span className="material-symbols-outlined text-title-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant shrink-0" aria-hidden="true">
                   keyboard_arrow_down
@@ -119,7 +119,7 @@ export const BunkBoxHeader: React.FC = () => {
                 location_on
               </span>
               <span className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant truncate max-w-[160px]">
-                BunkBox · Central Hub
+                JECRC · Block B, 204
               </span>
               <span className="material-symbols-outlined text-title-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant shrink-0" aria-hidden="true">
                 keyboard_arrow_down

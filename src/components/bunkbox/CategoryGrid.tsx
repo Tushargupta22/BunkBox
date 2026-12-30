@@ -14,7 +14,7 @@ export interface BunkCategoryDef {
 
 export const BUNKBOX_CATEGORIES: BunkCategoryDef[] = [
   { id: 'meals', label: 'Meals & Thalis', shortLabel: 'Meals', icon: 'lunch_dining', tone: 'indigo', aisle: 'food', matchKeywords: ['thali', 'meal', 'combo', 'rice', 'paratha', 'bowl', 'curry', 'paneer', 'dal', 'biryani'], subtitleFallback: 'Fresh thalis' },
-  { id: 'cafe', label: 'Cafe & Brews', shortLabel: 'Cafe', icon: 'local_cafe', tone: 'mint', aisle: 'food', matchKeywords: ['coffee', 'tea', 'chai', 'cafe', 'brew', 'shake', 'mocha', 'latte'], subtitleFallback: 'Hot & cold' },
+  { id: 'cafe', label: 'Cafe', shortLabel: 'Cafe', icon: 'local_cafe', tone: 'mint', aisle: 'food', matchKeywords: ['coffee', 'tea', 'chai', 'cafe', 'brew', 'shake', 'mocha', 'latte'], subtitleFallback: '14 items' },
   { id: 'fast-food', label: 'Fast Food', shortLabel: 'Fast Food', icon: 'fastfood', tone: 'berry', aisle: 'food', matchKeywords: ['burger', 'fries', 'sandwich', 'roll', 'maggi', 'noodle', 'pasta', 'momos', 'spring', 'manchurian', 'snack', 'garlic'], subtitleFallback: 'Quick bites' },
   { id: 'pizza', label: 'Pizza', shortLabel: 'Pizza', icon: 'local_pizza', tone: 'berry', aisle: 'food', matchKeywords: ['pizza', 'margherita', 'farmhouse'], subtitleFallback: 'Baked fresh' },
   { id: 'ice-cream', label: 'Ice Cream', shortLabel: 'Ice Cream', icon: 'icecream', tone: 'mint', aisle: 'night', matchKeywords: ['ice', 'sundae', 'waffle', 'dessert', 'sweet', 'brownie', 'cake'], subtitleFallback: 'Chilled treats' },
@@ -59,11 +59,11 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
             <span className="font-label text-label-sm text-redesign-light-on-surface dark:text-redesign-dark-on-surface leading-tight">
               {cat.label}
             </span>
-            {showCounts && (
-              <span className="text-[11px] leading-[14px] text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums">
-                {count !== undefined ? (count > 0 ? `${count} items` : 'No items yet') : cat.subtitleFallback}
-              </span>
-            )}
+          {showCounts && (
+            <span className="text-[11px] leading-[14px] text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums">
+              {count !== undefined ? (count > 0 ? `${count} items` : cat.subtitleFallback) : cat.subtitleFallback}
+            </span>
+          )}
           </>
         );
 

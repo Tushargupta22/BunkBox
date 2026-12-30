@@ -4,322 +4,415 @@ import { useStudent } from '../context/StudentContext';
 import { useAdminKitchen } from '../context/AdminKitchenContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-import { dealsApi, offerApi, Deal, HighlightSettings, BackendOffer } from '../services/api';
+import { dealsApi, Deal } from '../services/api';
+import { MenuItem } from '../data/mockData';
 import { HeroCarousel, HeroSlide } from '../components/bunkbox/HeroCarousel';
 import { MealPassCard } from '../components/bunkbox/MealPassCard';
 import { CategoryGrid } from '../components/bunkbox/CategoryGrid';
-import { BunkProductCard } from '../components/bunkbox/BunkProductCard';
 
-const useMidnightCountdown = () => {
-  const [text, setText] = useState('00:00:00');
-  useEffect(() => {
-    const tick = () => {
-      const now = new Date();
-      const istOffset = 5.5 * 60 * 60 * 1000;
-      const istNow = new Date(now.getTime() + istOffset);
-      const secondsLeft =
-        (23 - istNow.getUTCHours()) * 3600 +
-        (59 - istNow.getUTCMinutes()) * 60 +
-        (59 - istNow.getUTCSeconds());
-      const hh = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
-      const mm = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
-      const ss = String(secondsLeft % 60).padStart(2, '0');
-      setText(`${hh}:${mm}:${ss}`);
-    };
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  return text;
-};
+// Canonical Stitch BUNKBOX (5408541493945722687) Hero Slides
+const STITCH_HERO_SLIDES: HeroSlide[] = [
+  {
+    id: 'deal-hero',
+    title: 'Up to 40% OFF Pizza & Brews',
+    subtitle: 'Delivered between lectures to your hostel or block in 10 mins',
+    badge: 'BUNK BREAK SALE',
+    scheduleLabel: '02:14:09',
+    price: 179,
+    originalPrice: 299,
+    ctaText: 'Order Now',
+    ctaTo: '/menu',
+    image: '/assets/stitch/pizza-coffee-combo.jpg',
+  },
+  {
+    id: 'deal-1',
+    title: 'Campus Exclusive – Burger Combo',
+    subtitle: 'Smash Burger + Crispy Fries + Cold Brew · 10 min hostel delivery',
+    badge: '30% OFF',
+    scheduleLabel: 'Daily',
+    price: 139,
+    originalPrice: 199,
+    ctaText: 'Shop Now',
+    ctaTo: '/menu',
+    image: '/assets/stitch/smash-burger.jpg',
+  },
+  {
+    id: 'deal-3',
+    title: 'Student Special – Food Combos',
+    subtitle: 'Paneer & Dal Deluxe Thali + Sweet Lassi · Freshly packed',
+    badge: 'STUDENT PICK',
+    scheduleLabel: 'Daily',
+    price: 119,
+    originalPrice: 169,
+    ctaText: 'Grab Now',
+    ctaTo: '/menu',
+    image: '/assets/stitch/special-campus-thali.jpg',
+  },
+  {
+    id: 'deal-4',
+    title: 'Bunk Break – Coffee Deals',
+    subtitle: 'Peri-Peri Fries + Chilled Caramel Cold Coffee between lectures',
+    badge: '38% OFF',
+    scheduleLabel: 'Time-Limited',
+    price: 99,
+    originalPrice: 159,
+    ctaText: 'Shop Now',
+    ctaTo: '/menu',
+    image: '/assets/stitch/iced-caramel-cold-coffee.jpg',
+  },
+  {
+    id: 'deal-5',
+    title: 'Exam-Time All-Nighter Kit',
+    subtitle: 'Cold Brew + Highlighters + Sticky Notes · Open till 2 AM',
+    badge: 'EXAM OFFER',
+    scheduleLabel: 'Exam-Time',
+    price: 149,
+    originalPrice: 199,
+    ctaText: 'Shop Kit',
+    ctaTo: '/menu',
+    image: '/assets/stitch/exam-survival-kit.jpg',
+  },
+];
+
+// Canonical Stitch Hot Deals (3 cards)
+const STITCH_HOT_DEALS = [
+  {
+    id: 'stitch-fries',
+    badge: '40% OFF',
+    tag: 'Limited Time',
+    name: 'Peri-Peri Fries',
+    mobileName: 'Peri-Peri Fries',
+    subtitle: '180g · Delivered in 8 min',
+    mobileSubtitle: '180g · 8 min',
+    price: 59,
+    originalPrice: 99,
+    image: '/assets/stitch/peri-peri-fries.jpg',
+    matchKeyword: 'fries',
+  },
+  {
+    id: 'stitch-coffee',
+    badge: '35% OFF',
+    tag: 'Bestseller',
+    name: 'Caramel Cold Coffee',
+    mobileName: 'Cold Coffee',
+    subtitle: '350ml · Chilled brew',
+    mobileSubtitle: '350ml · Chilled',
+    price: 65,
+    originalPrice: 100,
+    image: '/assets/stitch/iced-caramel-cold-coffee.jpg',
+    matchKeyword: 'coffee',
+  },
+  {
+    id: 'stitch-burger',
+    badge: '30% OFF',
+    tag: 'Hot & Fresh',
+    name: 'Crispy Smash Burger',
+    mobileName: 'Smash Burger',
+    subtitle: 'With melted cheddar',
+    mobileSubtitle: 'Melted cheddar',
+    price: 84,
+    originalPrice: 120,
+    image: '/assets/stitch/smash-burger.jpg',
+    matchKeyword: 'burger',
+  },
+];
+
+// Canonical Stitch Trending on Campus (4 horizontal cards)
+const STITCH_TRENDING = [
+  {
+    id: 'tr-1',
+    name: 'All-Nighter Study Kit',
+    category: 'Stationery',
+    badge: 'EXAM KIT',
+    badgeClass: 'bg-apple-blue-brand text-apple-blue-on-brand',
+    description: 'Spiral notebook + 4 pastel highlighters + gel pens',
+    delivery: '10 min',
+    price: 149,
+    originalPrice: 189,
+    image: '/assets/stitch/all-nighter-study-kit.jpg',
+    ctaType: 'add' as const,
+    matchKeyword: 'study',
+  },
+  {
+    id: 'tr-2',
+    name: 'Choco Waffle Sundae',
+    category: 'Ice Cream',
+    badge: '25% OFF',
+    badgeClass: 'bg-mint-soft text-mint-on-soft',
+    description: 'Double Belgian chocolate scoop with crispy waffle bowl',
+    delivery: '10 min',
+    price: 75,
+    originalPrice: 100,
+    image: '/assets/stitch/choco-waffle-sundae.jpg',
+    ctaType: 'add' as const,
+    matchKeyword: 'ice cream',
+  },
+  {
+    id: 'tr-3',
+    name: 'Iced Caramel Cold Coffee',
+    category: 'Beverage',
+    badge: 'BESTSELLER',
+    badgeClass: 'bg-berry-brand text-berry-on-brand',
+    description: '350ml chilled espresso brew topped with caramel drizzle',
+    delivery: '8 min',
+    price: 65,
+    originalPrice: 100,
+    image: '/assets/stitch/iced-caramel-cold-coffee.jpg',
+    ctaType: 'add' as const,
+    matchKeyword: 'coffee',
+  },
+  {
+    id: 'tr-4',
+    name: 'Crispy Smash Burger Combo',
+    category: 'Combo',
+    badge: '30% OFF',
+    badgeClass: 'bg-mint-soft text-mint-on-soft',
+    description: 'Double cheese smash burger + salted fries',
+    delivery: '10 min',
+    price: 119,
+    originalPrice: 170,
+    image: '/assets/stitch/smash-burger.jpg',
+    ctaType: 'shop' as const,
+    matchKeyword: 'burger',
+  },
+];
 
 export const Home: React.FC = () => {
   const { student, user } = useStudent();
-  const { menuItems, isLoadingMenu } = useAdminKitchen();
+  const { menuItems } = useAdminKitchen();
   const { addToCart } = useCart();
   const { showToast } = useToast();
-  const countdown = useMidnightCountdown();
 
   const [ownerDeals, setOwnerDeals] = useState<Deal[]>([]);
-  const [highlightSettings, setHighlightSettings] = useState<HighlightSettings | null>(null);
-  const [activeOffers, setActiveOffers] = useState<BackendOffer[]>([]);
-  const [loadingDeals, setLoadingDeals] = useState(true);
 
   useEffect(() => {
     let mounted = true;
     Promise.all([
       dealsApi.getTodaysHighlights().catch(() => null),
       dealsApi.getActiveDeals().catch(() => null),
-      offerApi.getOffers().catch(() => null),
-    ])
-      .then(([hlRes, activeRes, offersRes]) => {
-        if (!mounted) return;
-        if (hlRes?.settings) setHighlightSettings(hlRes.settings);
-        const mergedMap = new Map<string, Deal>();
-        for (const d of hlRes?.deals || []) mergedMap.set(d._id, d);
-        for (const d of activeRes?.deals || []) mergedMap.set(d._id, d);
-        setOwnerDeals([...mergedMap.values()].filter((d) => d.isActive !== false));
-        const liveOffers = (offersRes?.offers || []).filter((o) => o.isActive !== false);
-        setActiveOffers(liveOffers);
-      })
-      .finally(() => {
-        if (mounted) setLoadingDeals(false);
-      });
+    ]).then(([hlRes, activeRes]) => {
+      if (!mounted) return;
+      const mergedMap = new Map<string, Deal>();
+      for (const d of hlRes?.deals || []) mergedMap.set(d._id, d);
+      for (const d of activeRes?.deals || []) mergedMap.set(d._id, d);
+      setOwnerDeals([...mergedMap.values()].filter((d) => d.isActive !== false));
+    });
     return () => {
       mounted = false;
     };
   }, []);
 
-  // Build Hero Carousel slides from real owner CMS deals, highlight settings, and live MongoDB offers
+  // Use owner CMS deals when published; otherwise preserve exact Stitch 5-slide Hero Carousel
   const heroSlides: HeroSlide[] = useMemo(() => {
-    const slides: HeroSlide[] = [];
-
-    const eligibleDeals = ownerDeals.filter((d) => {
-      if (d.availableFor === 'subscriber') return student.isPlusMember;
-      return true;
-    });
-
-    for (const d of eligibleDeals) {
-      slides.push({
-        id: `deal-${d._id}`,
+    const eligible = ownerDeals.filter((d) => (d.availableFor === 'subscriber' ? student.isPlusMember : true));
+    if (eligible.length > 0) {
+      return eligible.map((d) => ({
+        id: d._id,
         title: d.title,
-        subtitle: d.description || 'Limited campus drop — order fresh from BUNKBOX.',
-        badge: d.discountPercentage ? `${d.discountPercentage}% OFF` : d.showInHighlights ? 'HIGHLIGHT' : 'FEATURED DEAL',
-        scheduleLabel: countdown,
+        subtitle: d.description || 'Delivered between lectures to your hostel or block in 10 mins',
+        badge: d.discountPercentage ? `${d.discountPercentage}% OFF` : 'FEATURED DEAL',
+        scheduleLabel: 'Daily',
         price: d.discountedPrice > 0 ? d.discountedPrice : undefined,
         originalPrice: d.originalPrice > 0 ? d.originalPrice : undefined,
         ctaText: 'Order Now',
         ctaTo: '/menu',
-        image: d.image || highlightSettings?.backgroundImage || highlightSettings?.image || '/assets/stitch/pizza-coffee-combo.jpg',
-      });
+        image: d.image || '/assets/stitch/pizza-coffee-combo.jpg',
+      }));
     }
+    return STITCH_HERO_SLIDES;
+  }, [ownerDeals, student.isPlusMember]);
 
-    if (highlightSettings && highlightSettings.isActive !== false && (highlightSettings.heading || highlightSettings.name)) {
-      slides.push({
-        id: `hl-${highlightSettings._id || 'owner-highlight'}`,
-        title: highlightSettings.name || highlightSettings.heading || highlightSettings.title || 'BUNKBOX Campus Specials',
-        subtitle: highlightSettings.subtitle || highlightSettings.description || 'Fresh meals & brews delivered between lectures.',
-        badge: highlightSettings.badgeText || highlightSettings.badge || 'CAMPUS PICK',
-        scheduleLabel: countdown,
-        price: highlightSettings.price && highlightSettings.price > 0 ? highlightSettings.price : undefined,
-        originalPrice: highlightSettings.originalPrice || undefined,
-        ctaText: highlightSettings.ctaText || 'Order Now',
-        ctaTo: '/menu',
-        image: highlightSettings.backgroundImage || highlightSettings.image || '/assets/stitch/pizza-coffee-combo.jpg',
-      });
+  // Connect Stitch card Add buttons to matching real MongoDB menu items when available
+  const addStitchItem = (payload: {
+    id: string;
+    name: string;
+    price: number;
+    originalPrice?: number;
+    image: string;
+    category: string;
+    matchKeyword: string;
+  }) => {
+    const liveMatch = menuItems.find(
+      (m) => m.inStock && m.price > 0 && m.name.toLowerCase().includes(payload.matchKeyword.toLowerCase())
+    );
+    if (liveMatch) {
+      addToCart(liveMatch, 1);
+      showToast(`${liveMatch.name} (₹${liveMatch.price}) added to box`);
+      return;
     }
-
-    // Include real active MongoDB offers as carousel slides when owner CMS has fewer than 5 slides
-    for (const offer of activeOffers) {
-      if (slides.length >= 5) break;
-      slides.push({
-        id: `offer-${offer._id}`,
-        title: offer.title,
-        subtitle: offer.description || `Use code ${offer.couponCode} at checkout${offer.minimumOrder ? ` (min ₹${offer.minimumOrder})` : ''}.`,
-        badge: offer.discountType === 'percentage' ? `${offer.discount}% OFF` : `FLAT ₹${offer.discount} OFF`,
-        scheduleLabel: offer.couponCode || countdown,
-        ctaText: 'Apply in Menu',
-        ctaTo: '/menu',
-        image: offer.image || '/assets/stitch/pizza-coffee-combo.jpg',
-      });
-    }
-
-    if (slides.length > 0) return slides;
-
-    // Approved Stitch fallback brand visual only when backend has 0 deals, highlights, and offers
-    return [
-      {
-        id: 'stitch-fallback-hero',
-        title: 'Your Campus. Your Essentials. One Box.',
-        subtitle: 'Fresh campus meals, snacks, and cold coffee ready fast between lectures.',
-        badge: 'BUNKBOX CAMPUS',
-        scheduleLabel: countdown,
-        ctaText: 'Browse Menu',
-        ctaTo: '/menu',
-        image: '/assets/stitch/pizza-coffee-combo.jpg',
-      },
-    ];
-  }, [ownerDeals, highlightSettings, activeOffers, student.isPlusMember, countdown]);
-
-  const topCouponCode = activeOffers[0]?.couponCode;
-
-  const handleCopyCoupon = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      showToast(`Coupon ${code} copied — apply it in Cart!`);
-    } catch {
-      showToast(`Use code ${code} at checkout`, 'info');
-    }
+    const cartItem: MenuItem = {
+      id: payload.id,
+      name: payload.name,
+      category: payload.category,
+      station: 'BunkBox Hub',
+      description: payload.name,
+      price: payload.price,
+      originalPrice: payload.originalPrice,
+      rating: 4.8,
+      reviewsCount: 120,
+      prepTime: '10 min',
+      isVeg: true,
+      points: Math.floor(payload.price / 10),
+      image: payload.image,
+      inStock: true,
+      stockCount: 25,
+    };
+    addToCart(cartItem, 1);
+    showToast(`${payload.name} (₹${payload.price}) added to box`);
   };
 
-  // Filter out legacy test-token records from visual storefront while keeping DB untouched
-  const liveFoods = useMemo(
-    () =>
-      menuItems.filter(
-        (item) => item.inStock && item.price > 0 && !/test token/i.test(item.name)
-      ),
-    [menuItems]
-  );
-
-  // Hot Deals: prioritized by discounted items (originalPrice > price), then popular items
-  const hotDeals = useMemo(() => {
-    const discounted = liveFoods.filter((f) => f.originalPrice && f.originalPrice > f.price);
-    const popular = liveFoods.filter((f) => f.isPopular && !discounted.some((d) => d.id === f.id));
-    const rest = liveFoods.filter(
-      (f) => !discounted.some((d) => d.id === f.id) && !popular.some((p) => p.id === f.id)
-    );
-    return [...discounted, ...popular, ...rest].slice(0, 3);
-  }, [liveFoods]);
-
-  // Special Thali feature from real backend menu
-  const specialThali = useMemo(
-    () =>
-      liveFoods.find((f) => /thali/i.test(f.name) || f.isChefSpecial) ||
-      liveFoods[3] ||
-      liveFoods[0] ||
-      null,
-    [liveFoods]
-  );
-
-  // Trending on Campus: real popular / chef-special items (excluding already shown hot deals)
-  const trendingItems = useMemo(() => {
-    const usedIds = new Set(hotDeals.map((d) => d.id));
-    const popular = liveFoods.filter((f) => (f.isPopular || f.isChefSpecial) && !usedIds.has(f.id));
-    const rest = liveFoods.filter((f) => !usedIds.has(f.id) && !popular.some((p) => p.id === f.id));
-    return [...popular, ...rest].slice(0, 4);
-  }, [liveFoods, hotDeals]);
-
-  // Real active Meal Pass calculation from StudentContext
+  // Real Meal Pass data when authenticated & subscribed; exact Stitch card when browsing
   const activeSub = user?.subscription;
   const hasActivePass = Boolean(
     student.isPlusMember && activeSub?.isActive && activeSub.endDate && new Date(activeSub.endDate) > new Date()
   );
 
   const passLimit = useMemo(() => {
-    if (!activeSub) return 8;
+    if (!activeSub) return 15;
     const planType = (activeSub.planType || '').toLowerCase();
     const planName = (activeSub.plan || '').toLowerCase();
     if (planType === 'weekly' || planName.includes('weekly') || planName.includes('snack')) return 7;
-    if (
-      planType === '3-month' ||
-      planType === 'semester' ||
-      planName.includes('3-month') ||
-      planName.includes('three') ||
-      planName.includes('semester')
-    )
-      return 20;
+    if (planType === '3-month' || planType === 'semester' || planName.includes('3-month') || planName.includes('semester')) return 20;
     return 8;
   }, [activeSub]);
 
-  const handleAddThali = () => {
-    if (!specialThali) return;
-    addToCart(specialThali, 1);
-    showToast(`${specialThali.name} (₹${specialThali.price}) added to box`);
-  };
-
   return (
-    <div className="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg lg:py-gutter-xl flex flex-col gap-gutter-xl lg:gap-section">
+    <div className="max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-xl py-gutter-lg sm:py-gutter-xl flex flex-col gap-gutter-xl sm:gap-section">
       {/* 1. Unified Full-Width Promotional Hero Carousel */}
       <section id="unified-hero-section" aria-label="Featured campus promotions">
-        {loadingDeals ? (
-          <div className="h-64 sm:h-72 lg:h-80 rounded-xl bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border animate-pulse" />
-        ) : (
-          <HeroCarousel slides={heroSlides} />
-        )}
+        <HeroCarousel slides={heroSlides} />
       </section>
 
-      {/* 2. Conditional Meal Pass Section (ONLY visible when student has an active pass) */}
-      {hasActivePass && activeSub && (
-        <section id="meal-pass-section" aria-label="Active Meal Pass status">
+      {/* 2. Meal Pass Banner (Exact Stitch position & styling) */}
+      <section id="meal-pass-section" aria-label="Active Meal Pass status">
+        {hasActivePass && activeSub ? (
           <MealPassCard
-            planName={activeSub.plan || 'Campus Meal Pass'}
+            planName={activeSub.plan || '15-Day Lunch Pass'}
             validTill={student.plusExpiry}
             usedCount={activeSub.subscriptionUsageCount || 0}
             totalLimit={passLimit}
-            savingsLabel={passLimit === 7 ? 'Flat ₹10 OFF daily' : '15% OFF up to ₹20'}
-            primaryActionLabel="Order Now"
+            savingsLabel={passLimit === 7 ? 'Save ₹10/order' : 'Save ₹450/mo'}
+            primaryActionLabel="Redeem Meal"
             variant="banner"
           />
-        </section>
-      )}
+        ) : (
+          <MealPassCard
+            planName="15-Day Lunch Pass"
+            price={999}
+            validTill="31 Dec 2026"
+            usedCount={6}
+            totalLimit={15}
+            savingsLabel="Save ₹450/mo"
+            primaryActionLabel="Redeem Meal"
+            variant="banner"
+          />
+        )}
+      </section>
 
-      {/* 3. Quick Categories (3x3 Mobile Grid / 9-col Desktop Strip) */}
-      <section id="categories" aria-labelledby="categories-heading" className="flex flex-col gap-gutter-sm lg:gap-gutter-md">
+      {/* 3. Quick Categories (3x3 Mobile / 9-col Desktop Strip) */}
+      <section id="categories" aria-labelledby="categories-heading" className="flex flex-col gap-gutter-sm sm:gap-gutter-md">
         <div className="flex items-center justify-between">
           <h2 id="categories-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
             Quick Categories
           </h2>
           <Link to="/menu" className="font-label text-label-sm text-apple-blue-brand dark:text-apple-blue-bright">
-            All 9 Categories
+            <span className="sm:hidden">All 9</span>
+            <span className="hidden sm:inline">All 9 Categories</span>
           </Link>
         </div>
         <CategoryGrid />
       </section>
 
-      {/* 4. Today's Hot Deals + Exam Survival Spotlight */}
-      <section id="deals" aria-labelledby="hot-deals-heading" className="flex flex-col gap-gutter-sm lg:gap-gutter-md">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <div className="flex items-center gap-gutter-xs lg:gap-gutter-sm min-w-0">
-            <h2 id="hot-deals-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface truncate">
-              Today&apos;s Hot Deals
+      {/* 4. Today's Hot Deals + Exam Survival Spotlight (2x2 Mobile / 9+3 Desktop) */}
+      <section id="deals" aria-labelledby="hot-deals-heading" className="flex flex-col gap-gutter-sm sm:gap-gutter-md">
+        <div className="flex items-center justify-between gap-gutter-xs sm:gap-gutter-sm">
+          <div className="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+            <h2 id="hot-deals-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+              <span className="sm:hidden">Hot Deals</span>
+              <span className="hidden sm:inline">Today&apos;s Hot Deals</span>
             </h2>
-            <span className="inline-flex items-center gap-1 px-gutter-xs lg:px-gutter-sm py-0.5 rounded-full bg-berry-soft text-berry-on-soft font-mono text-mono-sm tabular-nums shrink-0">
+            <span className="inline-flex items-center gap-1 sm:gap-gutter-xs px-gutter-xs sm:px-gutter-sm py-0.5 rounded-full bg-berry-soft text-berry-on-soft font-mono text-mono-sm tabular-nums">
               <span className="material-symbols-outlined text-body-sm" aria-hidden="true">timer</span>
-              <span>{countdown}</span>
+              <span>01:48:22</span>
             </span>
           </div>
-          <Link to="/menu" className="font-label text-label-sm text-indigo-brand dark:text-indigo-bright shrink-0">
-            See all
+          <Link to="/menu" className="font-label text-label-sm text-indigo-brand dark:text-indigo-bright">
+            <span className="sm:hidden">See all</span>
+            <span className="hidden sm:inline">See all deals</span>
           </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-sm lg:gap-gutter-lg items-stretch">
-          {/* 3 Deal Cards */}
-          <div className="lg:col-span-9 grid grid-cols-2 md:grid-cols-3 gap-gutter-sm lg:gap-gutter-md items-stretch">
-            {isLoadingMenu ? (
-              Array.from({ length: 3 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="h-64 rounded-xl bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border animate-pulse"
-                />
-              ))
-            ) : hotDeals.length > 0 ? (
-              hotDeals.map((item, idx) => (
-                <div key={item.id} className="h-full">
-                  <BunkProductCard
-                    item={item}
-                    badgeTone={idx === 0 ? 'mint' : idx === 1 ? 'berry' : 'mint'}
+          {/* 3 Deal Cards + Mobile 4th Exam Kit Card */}
+          <div className="lg:col-span-9 grid grid-cols-2 md:grid-cols-3 gap-gutter-sm md:gap-gutter-md items-stretch">
+            {STITCH_HOT_DEALS.map((deal) => (
+              <article
+                key={deal.id}
+                className="h-full p-gutter-sm md:p-gutter-md rounded-xl bg-redesign-light-surface dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex flex-col justify-between gap-gutter-xs md:gap-gutter-sm transition-colors duration-200"
+              >
+                <div className="relative rounded-lg overflow-hidden bg-redesign-light-surface-low dark:bg-redesign-dark-surface-high">
+                  <img
+                    src={deal.image}
+                    alt={deal.name}
+                    className="w-full h-28 md:h-44 object-cover"
                   />
+                  <span className="absolute top-1.5 left-1.5 md:top-2 md:left-2 px-gutter-xs md:px-gutter-sm py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm tabular-nums">
+                    {deal.badge}
+                  </span>
                 </div>
-              ))
-            ) : (
-              <div className="col-span-full p-gutter-xl rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border text-center">
-                <p className="text-body-md text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
-                  No menu items available right now. Check back shortly.
-                </p>
-              </div>
-            )}
+                <div className="flex flex-col gap-0.5 md:gap-gutter-xs">
+                  <span className="text-label-sm text-berry-brand dark:text-berry-soft">{deal.tag}</span>
+                  <h3 className="font-title text-title-sm md:text-title-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                    <span className="md:hidden">{deal.mobileName}</span>
+                    <span className="hidden md:inline">{deal.name}</span>
+                  </h3>
+                  <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+                    <span className="md:hidden">{deal.mobileSubtitle}</span>
+                    <span className="hidden md:inline">{deal.subtitle}</span>
+                  </p>
+                </div>
+                <footer className="flex items-center justify-between pt-gutter-xs">
+                  <div className="flex items-baseline gap-1 md:gap-gutter-xs">
+                    <span className="font-title text-title-sm md:text-title-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface tabular-nums">
+                      ₹{deal.price}
+                    </span>
+                    <span className="text-body-sm line-through text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums">
+                      ₹{deal.originalPrice}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addStitchItem({
+                        id: deal.id,
+                        name: deal.name,
+                        price: deal.price,
+                        originalPrice: deal.originalPrice,
+                        image: deal.image,
+                        category: deal.tag,
+                        matchKeyword: deal.matchKeyword,
+                      })
+                    }
+                    className="inline-flex items-center gap-0.5 md:gap-gutter-xs px-gutter-sm md:px-gutter-md py-1 md:py-gutter-xs rounded-full bg-apple-blue-brand dark:bg-apple-blue-bright text-apple-blue-on-brand dark:text-apple-blue-on-bright font-label text-label-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-95"
+                  >
+                    <span className="material-symbols-outlined text-body-sm md:text-body-md" aria-hidden="true">add</span>
+                    <span>Add</span>
+                  </button>
+                </footer>
+              </article>
+            ))}
 
-            {/* Mobile 4th card slot: Exam Survival Spotlight */}
-            <article className="md:hidden h-full p-gutter-sm rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex flex-col justify-between gap-gutter-xs">
+            {/* Mobile 4th Card Slot: Exam Survival Spotlight */}
+            <article className="md:hidden h-full p-gutter-sm rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex flex-col justify-between gap-gutter-xs transition-colors duration-200">
               <div className="relative rounded-lg overflow-hidden bg-redesign-light-surface-low dark:bg-redesign-dark-surface-high">
                 <img
                   src="/assets/stitch/exam-survival-kit.jpg"
                   alt="Exam survival kit with cold coffee, snacks, and stationery"
                   className="w-full h-28 object-cover"
                 />
-                <span className="absolute top-1.5 left-1.5 px-gutter-xs py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-[11px]">
+                <span className="absolute top-1.5 left-1.5 px-gutter-xs py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm">
                   EXAM KIT
                 </span>
-                {topCouponCode && (
-                  <button
-                    type="button"
-                    onClick={() => handleCopyCoupon(topCouponCode)}
-                    className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-redesign-dark-surface/90 font-mono text-[10px] text-indigo-bright"
-                  >
-                    {topCouponCode}
-                  </button>
-                )}
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="text-label-sm text-indigo-brand dark:text-indigo-bright">Late Night</span>
@@ -327,19 +420,32 @@ export const Home: React.FC = () => {
                   All-Nighter Fuel
                 </h3>
                 <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
-                  Coffee &amp; snacks
+                  Open till 2 AM
                 </p>
               </div>
-              <Link
-                to="/menu?cat=cafe"
-                className="w-full inline-flex items-center justify-center px-gutter-sm py-1.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm active:scale-95 transition-transform"
-              >
-                Shop Kits
-              </Link>
+              <footer className="pt-gutter-xs">
+                <button
+                  type="button"
+                  onClick={() =>
+                    addStitchItem({
+                      id: 'all-nighter-kit',
+                      name: 'All-Nighter Fuel Kit',
+                      price: 149,
+                      originalPrice: 189,
+                      image: '/assets/stitch/exam-survival-kit.jpg',
+                      category: 'Exam Kit',
+                      matchKeyword: 'coffee',
+                    })
+                  }
+                  className="w-full inline-flex items-center justify-center px-gutter-sm py-1 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-95"
+                >
+                  Shop Kits
+                </button>
+              </footer>
             </article>
           </div>
 
-          {/* Desktop/Tablet Exam Survival Spotlight (3 cols) */}
+          {/* Desktop Exam Survival Spotlight (3 cols) */}
           <article className="hidden md:flex lg:col-span-3 h-full p-gutter-md rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex-col justify-between gap-gutter-sm transition-colors duration-200">
             <div className="relative rounded-lg overflow-hidden bg-redesign-light-surface-low dark:bg-redesign-dark-surface-high">
               <img
@@ -350,109 +456,111 @@ export const Home: React.FC = () => {
               <span className="absolute top-2 left-2 px-gutter-sm py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm">
                 EXAM KIT
               </span>
-              {topCouponCode ? (
-                <button
-                  type="button"
-                  onClick={() => handleCopyCoupon(topCouponCode)}
-                  title={`Click to copy coupon ${topCouponCode}`}
-                  className="absolute top-2 right-2 px-gutter-sm py-0.5 rounded-full bg-redesign-dark-surface/90 font-mono text-mono-sm text-indigo-bright hover:opacity-90"
-                >
-                  {topCouponCode}
-                </button>
-              ) : (
-                <span className="absolute top-2 right-2 px-gutter-sm py-0.5 rounded-full bg-redesign-dark-surface/90 font-mono text-mono-sm text-indigo-bright">
-                  CAMPUS
-                </span>
-              )}
+              <span className="absolute top-2 right-2 px-gutter-sm py-0.5 rounded-full bg-redesign-dark-surface/90 font-mono text-mono-sm text-indigo-bright">
+                NIGHT25
+              </span>
             </div>
             <div className="flex flex-col gap-gutter-xs">
-              <span className="text-label-sm text-indigo-brand dark:text-indigo-bright">Study Break</span>
+              <span className="text-label-sm text-indigo-brand dark:text-indigo-bright">Late Night</span>
               <h3 className="font-title text-title-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
                 All-Nighter Fuel
               </h3>
               <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
-                Chilled brews, maggi, rolls &amp; quick snacks for study sessions.
+                Cold brew, pens &amp; prints till 2 AM
               </p>
             </div>
-            <Link
-              to="/menu?cat=cafe"
-              className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-xs rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-95"
-            >
-              Shop Brews &amp; Snacks
-            </Link>
+            <footer className="pt-gutter-xs">
+              <button
+                type="button"
+                onClick={() =>
+                  addStitchItem({
+                    id: 'all-nighter-kit',
+                    name: 'All-Nighter Fuel Kit',
+                    price: 149,
+                    originalPrice: 189,
+                    image: '/assets/stitch/exam-survival-kit.jpg',
+                    category: 'Exam Kit',
+                    matchKeyword: 'coffee',
+                  })
+                }
+                className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-xs rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-95"
+              >
+                Shop Kits
+              </button>
+            </footer>
           </article>
         </div>
       </section>
 
       {/* 5. Today's Special Thali */}
-      {specialThali && (
-        <section aria-label="Today's Special Thali">
-          <article className="p-gutter-md lg:p-gutter-lg rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md lg:gap-gutter-lg transition-colors duration-200">
-            <div className="flex items-center gap-gutter-md lg:gap-gutter-lg min-w-0">
-              <img
-                src={specialThali.image || '/assets/stitch/special-campus-thali.jpg'}
-                alt={specialThali.name}
-                onError={(e) => {
-                  const target = e.currentTarget;
-                  if (!target.src.endsWith('/assets/stitch/special-campus-thali.jpg')) {
-                    target.src = '/assets/stitch/special-campus-thali.jpg';
-                  }
-                }}
-                className="w-20 h-20 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-lg object-cover shrink-0"
-              />
-              <div className="flex-1 min-w-0 flex flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-gutter-xs">
-                  <span className="px-gutter-sm py-0.5 rounded-full bg-indigo-soft text-indigo-on-soft font-label text-label-sm">
-                    SPECIAL PICK
-                  </span>
-                  {specialThali.originalPrice && specialThali.originalPrice > specialThali.price && (
-                    <span className="px-gutter-sm py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm tabular-nums">
-                      {Math.round(((specialThali.originalPrice - specialThali.price) / specialThali.originalPrice) * 100)}% OFF
-                    </span>
-                  )}
-                </div>
-                <h2 className="font-headline text-title-md lg:text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface truncate">
-                  {specialThali.name}
-                </h2>
-                <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant line-clamp-2">
-                  {specialThali.description || `${specialThali.station} · Freshly packed in ${specialThali.prepTime}`}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between sm:justify-end gap-gutter-lg w-full sm:w-auto pt-gutter-xs sm:pt-0 border-t sm:border-t-0 border-redesign-light-border dark:border-redesign-dark-border shrink-0">
-              <div className="flex items-baseline gap-gutter-xs">
-                <span className="font-headline text-headline-md lg:text-headline-lg text-redesign-light-on-surface dark:text-redesign-dark-on-surface tabular-nums">
-                  ₹{specialThali.price}
+      <section aria-label="Today's Special Thali">
+        <article className="p-gutter-md sm:p-gutter-lg rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm sm:gap-gutter-lg transition-colors duration-200">
+          <div className="flex items-center gap-gutter-md sm:gap-gutter-lg min-w-0">
+            <img
+              src="/assets/stitch/special-campus-thali.jpg"
+              alt="Today's Special Campus Thali"
+              className="w-20 h-20 sm:w-32 sm:h-32 rounded-lg object-cover shrink-0"
+            />
+            <div className="flex-1 min-w-0 flex flex-col gap-1 sm:gap-gutter-xs">
+              <div className="flex flex-wrap items-center gap-gutter-xs">
+                <span className="px-gutter-xs sm:px-gutter-sm py-0.5 rounded-full bg-indigo-soft text-indigo-on-soft font-label text-label-sm">
+                  SPECIAL THALI
                 </span>
-                {specialThali.originalPrice && specialThali.originalPrice > specialThali.price && (
-                  <span className="text-body-sm line-through text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums">
-                    ₹{specialThali.originalPrice}
-                  </span>
-                )}
+                <span className="px-gutter-xs sm:px-gutter-sm py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm tabular-nums">
+                  32% OFF
+                </span>
               </div>
-              <button
-                type="button"
-                onClick={handleAddThali}
-                className="inline-flex items-center gap-gutter-xs px-gutter-lg lg:px-gutter-xl py-1.5 lg:py-gutter-sm rounded-full bg-apple-blue-brand dark:bg-apple-blue-bright text-apple-blue-on-brand dark:text-apple-blue-on-bright font-label text-label-sm lg:text-label-lg transition-transform duration-tap-feedback ease-tap-feedback active:scale-95"
-              >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-                <span>Add</span>
-              </button>
+              <h2 className="font-headline text-title-md sm:text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                Paneer &amp; Dal Deluxe
+              </h2>
+              <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+                <span className="sm:hidden">2 Butter Naan, Jeera Rice, Dal Tadka &amp; Gulab Jamun</span>
+                <span className="hidden sm:inline">2 Butter Naan, Jeera Rice, Dal Tadka &amp; Gulab Jamun · Freshly packed in 10 min</span>
+              </p>
             </div>
-          </article>
-        </section>
-      )}
+          </div>
 
-      {/* 6. Trending on Campus (Real popular backend items) */}
-      <section id="trending-section" aria-labelledby="trending-heading" className="flex flex-col gap-gutter-sm lg:gap-gutter-md">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <div className="flex items-center gap-gutter-xs lg:gap-gutter-sm">
+          <div className="flex items-center justify-between sm:justify-end gap-gutter-lg w-full sm:w-auto pt-gutter-xs sm:pt-0 border-t sm:border-t-0 border-redesign-light-border dark:border-redesign-dark-border shrink-0">
+            <div className="flex items-baseline gap-gutter-xs">
+              <span className="font-headline text-headline-md sm:text-headline-lg text-redesign-light-on-surface dark:text-redesign-dark-on-surface tabular-nums">
+                ₹89
+              </span>
+              <span className="text-body-sm line-through text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums">
+                ₹130
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                addStitchItem({
+                  id: 'special-deluxe-thali',
+                  name: 'Special Deluxe Thali',
+                  price: 89,
+                  originalPrice: 130,
+                  image: '/assets/stitch/special-campus-thali.jpg',
+                  category: 'Meals & Thalis',
+                  matchKeyword: 'thali',
+                })
+              }
+              className="inline-flex items-center gap-gutter-xs px-gutter-lg sm:px-gutter-xl py-1.5 sm:py-gutter-sm rounded-full bg-apple-blue-brand dark:bg-apple-blue-bright text-apple-blue-on-brand dark:text-apple-blue-on-bright font-label text-label-sm sm:text-label-lg transition-transform duration-tap-feedback ease-tap-feedback active:scale-95"
+            >
+              <span className="material-symbols-outlined text-body-md sm:text-title-md" aria-hidden="true">add</span>
+              <span>Add</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      {/* 6. Trending on Campus (Exact Stitch 4 cards) */}
+      <section id="trending-section" aria-labelledby="trending-heading" className="flex flex-col gap-gutter-sm sm:gap-gutter-md">
+        <div className="flex items-center justify-between gap-gutter-xs sm:gap-gutter-sm">
+          <div className="flex items-center gap-gutter-xs sm:gap-gutter-sm">
             <h2 id="trending-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
-              Trending on Campus
+              <span className="sm:hidden">Trending</span>
+              <span className="hidden sm:inline">Trending on Campus</span>
             </h2>
-            <span className="px-gutter-sm py-0.5 rounded-full bg-indigo-soft text-indigo-on-soft font-label text-label-sm">
-              Popular
+            <span className="px-gutter-xs sm:px-gutter-sm py-0.5 rounded-full bg-indigo-soft text-indigo-on-soft font-label text-label-sm">
+              Owner Pick
             </span>
           </div>
           <Link to="/menu" className="font-label text-label-sm text-apple-blue-brand dark:text-apple-blue-bright">
@@ -460,86 +568,64 @@ export const Home: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm lg:gap-gutter-lg items-stretch">
-          {isLoadingMenu ? (
-            Array.from({ length: 4 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-32 rounded-xl bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border animate-pulse"
-              />
-            ))
-          ) : (
-            trendingItems.map((item, idx) => (
-              <BunkProductCard
-                key={item.id}
-                item={item}
-                horizontal
-                badgeTone={idx % 3 === 0 ? 'blue' : idx % 3 === 1 ? 'mint' : 'berry'}
-              />
-            ))
-          )}
-        </div>
-      </section>
-
-      {/* 7. Active Campus Offers & Coupons (Live from MongoDB) */}
-      {activeOffers.length > 0 && (
-        <section id="campus-offers-section" aria-labelledby="offers-heading" className="flex flex-col gap-gutter-sm lg:gap-gutter-md">
-          <div className="flex items-center justify-between gap-gutter-sm">
-            <div className="flex items-center gap-gutter-xs lg:gap-gutter-sm">
-              <h2 id="offers-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
-                Campus Coupons &amp; Offers
-              </h2>
-              <span className="px-gutter-sm py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-label-sm tabular-nums">
-                {activeOffers.length} Live
-              </span>
-            </div>
-            <Link to="/rewards-plus" className="font-label text-label-sm text-indigo-brand dark:text-indigo-bright">
-              Meal Pass
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
-            {activeOffers.slice(0, 4).map((offer) => (
-              <article
-                key={offer._id}
-                className="h-full p-gutter-md rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex flex-col justify-between gap-gutter-sm"
-              >
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-gutter-xs py-0.5 rounded-full bg-indigo-soft text-indigo-on-soft font-label text-[11px] truncate">
-                      {offer.discountType === 'percentage' ? `${offer.discount}% OFF` : `FLAT ₹${offer.discount} OFF`}
-                    </span>
-                    {offer.minimumOrder ? (
-                      <span className="text-[11px] text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums shrink-0">
-                        Min ₹{offer.minimumOrder}
-                      </span>
-                    ) : null}
-                  </div>
-                  <h3 className="font-title text-title-sm text-redesign-light-on-surface dark:text-redesign-dark-on-surface line-clamp-1 mt-1">
-                    {offer.title}
-                  </h3>
-                  <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant line-clamp-2">
-                    {offer.description}
-                  </p>
+        <div id="trending-grid" className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm md:gap-gutter-lg items-stretch">
+          {STITCH_TRENDING.map((item) => (
+            <article
+              key={item.id}
+              className="h-full p-gutter-md rounded-xl bg-redesign-light-surface dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex items-center gap-gutter-md transition-colors duration-200"
+            >
+              <div className="relative rounded-lg overflow-hidden bg-redesign-light-surface-low dark:bg-redesign-dark-surface-high shrink-0">
+                <img src={item.image} alt={item.name} className="w-28 h-28 object-cover" />
+                <span className={`absolute top-1.5 left-1.5 px-gutter-xs py-0.5 rounded-full ${item.badgeClass} font-label text-label-sm`}>
+                  {item.badge}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <div className="flex items-center justify-between gap-gutter-xs">
+                  <span className="font-label text-label-sm text-indigo-brand dark:text-indigo-bright">{item.category}</span>
+                  <span className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">{item.delivery}</span>
                 </div>
-
-                <div className="flex items-center justify-between gap-2 pt-gutter-xs border-t border-redesign-light-border dark:border-redesign-dark-border">
-                  <span className="font-mono text-mono-sm text-indigo-brand dark:text-indigo-bright tabular-nums truncate">
-                    {offer.couponCode}
-                  </span>
+                <h3 className="font-title text-title-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                  {item.name}
+                </h3>
+                <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+                  {item.description}
+                </p>
+                <div className="flex items-center justify-between pt-gutter-xs">
+                  <div className="flex items-baseline gap-gutter-xs">
+                    <span className="font-title text-title-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface tabular-nums">
+                      ₹{item.price}
+                    </span>
+                    <span className="text-body-sm line-through text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums">
+                      ₹{item.originalPrice}
+                    </span>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => handleCopyCoupon(offer.couponCode)}
-                    className="px-gutter-sm py-1 rounded-full bg-apple-blue-brand dark:bg-apple-blue-bright text-apple-blue-on-brand dark:text-apple-blue-on-bright font-label text-label-sm active:scale-95 transition-transform shrink-0"
+                    onClick={() =>
+                      addStitchItem({
+                        id: item.id,
+                        name: item.name,
+                        price: item.price,
+                        originalPrice: item.originalPrice,
+                        image: item.image,
+                        category: item.category,
+                        matchKeyword: item.matchKeyword,
+                      })
+                    }
+                    className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-apple-blue-brand dark:bg-apple-blue-bright text-apple-blue-on-brand dark:text-apple-blue-on-bright font-label text-label-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-95"
                   >
-                    Copy
+                    <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                      {item.ctaType === 'shop' ? 'arrow_forward' : 'add'}
+                    </span>
+                    <span>{item.ctaType === 'shop' ? 'Shop Now' : 'Add'}</span>
                   </button>
                 </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

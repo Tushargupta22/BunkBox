@@ -148,14 +148,6 @@ export const BunkProductCard: React.FC<BunkProductCardProps> = ({
               {computedBadge}
             </span>
           )}
-          <span
-            title={item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
-            className={`absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-4 h-4 rounded-sm bg-white/95 border flex items-center justify-center ${
-              item.isVeg ? 'border-green-deep' : 'border-berry-brand'
-            }`}
-          >
-            <span className={`w-2 h-2 rounded-full ${item.isVeg ? 'bg-green-deep' : 'bg-berry-brand'}`} />
-          </span>
         </div>
 
         <span className="text-label-sm text-berry-brand dark:text-berry-soft truncate">
