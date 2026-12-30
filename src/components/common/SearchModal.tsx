@@ -129,7 +129,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             <kbd className="px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface font-mono">ESC</kbd>
             <span>to close</span>
           </div>
-          <span className="text-primary font-bold hidden sm:inline">JECRC Cafeteria Instant Menu Search</span>
+          <span className="text-indigo-brand font-bold hidden sm:inline">BUNKBOX Instant Campus Search</span>
         </div>
       </div>
     </div>

@@ -64,7 +64,7 @@ if (process.env.NODE_ENV !== 'test') {
 const healthHandler = (req, res) => {
   res.status(200).json({
     status: 'healthy',
-    service: 'JECRC Cafeteria Backend API',
+    service: 'BunkBox Backend API',
     environment: process.env.NODE_ENV || 'development',
     adminKeyConfigured: Boolean(process.env.ADMIN_ACCESS_KEY),
     timestamp: new Date()

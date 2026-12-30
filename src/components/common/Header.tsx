@@ -35,7 +35,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
           <div className="flex items-center gap-space-xs min-w-0">
             <span className="inline-block w-2 h-2 rounded-full bg-secondary animate-pulse shrink-0"></span>
             <span className="font-label-md text-label-md text-on-surface truncate">
-              🏛️ JECRC <span className="hidden sm:inline">Campus Central </span>Dining
+              BUNKBOX <span className="hidden sm:inline">Campus Central </span>Hub
             </span>
             <span className="text-outline hidden sm:inline">•</span>
             <span className="text-secondary font-label-sm text-label-sm hidden sm:inline">Open</span>
@@ -73,7 +73,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
                   : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
               }`}
             >
-              <span className="hidden sm:inline">Cafeteria TV</span>
+              <span className="hidden sm:inline">Campus TV</span>
               <span className="sm:hidden">TV</span>
             </Link>
           </div>
@@ -85,9 +85,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
         <div className="flex items-center gap-space-lg min-w-0">
           <Link to="/" className="flex items-center gap-space-xs group shrink-0">
             <img
-              src="/src/assets/logo.svg"
-              alt="JECRC Cafeteria Brand Logo"
-              className="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-105"
+              src="/assets/stitch/bunkbox-logo.png"
+              alt="BUNKBOX Brand Logo"
+              className="h-8 sm:h-9 w-8 sm:w-9 rounded-lg object-contain transition-transform group-hover:scale-105"
             />
           </Link>
 

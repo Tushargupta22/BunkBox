@@ -1,5 +1,7 @@
 import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './context/ToastContext';
 import { CartProvider } from './context/CartContext';
 import { OrderProvider } from './context/OrderContext';
 import { StudentProvider } from './context/StudentContext';
@@ -10,17 +12,21 @@ import { AppRoutes } from './routes/AppRoutes';
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <StudentProvider>
-        <AdminKitchenProvider>
-          <OwnerProvider>
-            <CartProvider>
-              <OrderProvider>
-                <AppRoutes />
-              </OrderProvider>
-            </CartProvider>
-          </OwnerProvider>
-        </AdminKitchenProvider>
-      </StudentProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <StudentProvider>
+            <AdminKitchenProvider>
+              <OwnerProvider>
+                <CartProvider>
+                  <OrderProvider>
+                    <AppRoutes />
+                  </OrderProvider>
+                </CartProvider>
+              </OwnerProvider>
+            </AdminKitchenProvider>
+          </StudentProvider>
+        </ToastProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 };

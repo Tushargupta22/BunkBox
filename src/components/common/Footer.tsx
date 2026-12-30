@@ -7,13 +7,13 @@ export const Footer: React.FC = () => {
       <div className="max-w-container-max mx-auto px-gutter-mobile sm:px-gutter-desktop flex flex-col md:flex-row justify-between items-center gap-space-md sm:gap-space-lg">
         <div className="flex items-center gap-space-xs">
           <img
-            src="/src/assets/logo.svg"
-            alt="JECRC Cafeteria Brand Logo"
-            className="h-7 w-auto object-contain"
+            src="/assets/stitch/bunkbox-logo.png"
+            alt="BUNKBOX Brand Logo"
+            className="h-7 w-7 rounded-md object-contain"
           />
         </div>
         <p className="font-body-sm text-body-sm text-on-surface-variant text-center md:text-left">
-          © 2026 JECRC Cafeteria. Smart Campus Dining Technologies. Serving speed &amp; freshness.
+          © 2026 BunkBox. Smart Campus Quick-Commerce. Serving speed &amp; freshness.
         </p>
         <div className="flex flex-wrap items-center justify-center md:justify-end gap-space-md font-label-md text-label-md text-on-surface-variant">
           <Link to="/menu" className="hover:text-primary transition-colors">

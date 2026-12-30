@@ -21,6 +21,10 @@ export const connectDB = async () => {
         console.log(`[DB] Connected to MongoDB database: ${mongoose.connection.name}`);
         return;
       } catch (err) {
+        if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+          console.error(`[DB] Production MongoDB connection failed: ${err.message}`);
+          throw err;
+        }
         console.warn(`[DB] Could not connect to external MongoDB: ${err.message}. Falling back to Persistent Local MongoDB Server.`);
       }
     }
@@ -69,7 +73,7 @@ export const connectDB = async () => {
     console.log(`[DB] Persistent MongoDB connected successfully at: ${memoryUri}`);
   } catch (error) {
     console.error('[DB] Fatal Database Connection Error:', error);
-    process.exit(1);
+    throw error;
   }
 };
 

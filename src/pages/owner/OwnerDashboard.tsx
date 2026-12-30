@@ -741,13 +741,13 @@ export const OwnerDashboard: React.FC = () => {
       {/* Top Owner Navigation Bar */}
       <header className="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md border-b border-surface-container/80 px-4 sm:px-6 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-primary-container text-on-primary flex items-center justify-center font-bold shadow-sm">
-            <span className="material-symbols-outlined text-xl">storefront</span>
+          <div className="w-9 h-9 rounded-xl bg-redesign-dark-surface border border-redesign-dark-border p-1 flex items-center justify-center shadow-sm">
+            <img src="/assets/stitch/bunkbox-logo.png" alt="BUNKBOX logo" className="w-full h-full object-contain rounded-lg" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-bold text-base text-on-surface leading-none">JECRC Cafeteria</h1>
-              <span className="text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary px-2 py-0.5 rounded-md">
+              <h1 className="font-headline font-bold text-base text-on-surface leading-none">BUNKBOX</h1>
+              <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-soft text-indigo-brand px-2 py-0.5 rounded-md">
                 Owner Portal
               </span>
             </div>
@@ -842,7 +842,7 @@ export const OwnerDashboard: React.FC = () => {
                   <div>
                     <h2 className="text-xl font-bold text-on-surface">Owner Dashboard Overview</h2>
                     <p className="text-xs text-on-surface-variant mt-0.5">
-                      Live promotional analytics and status across the cafeteria website
+                      Live promotional analytics and status across the BunkBox website
                     </p>
                   </div>
 
@@ -1106,7 +1106,7 @@ export const OwnerDashboard: React.FC = () => {
                     <div className="p-10 rounded-3xl bg-surface-container-lowest border border-surface-container/80 text-center">
                       <span className="material-symbols-outlined text-4xl text-on-surface-variant/40 mb-2">local_offer</span>
                       <h3 className="text-sm font-bold text-on-surface">No promotional deals created yet</h3>
-                      <p className="text-xs text-on-surface-variant mt-1 mb-4">Click below to create your first cafeteria deal</p>
+                      <p className="text-xs text-on-surface-variant mt-1 mb-4">Click below to create your first BunkBox deal</p>
                       <button
                         onClick={openCreateDealModal}
                         className="px-4 py-2 rounded-xl bg-primary-container text-on-primary text-xs font-bold cursor-pointer"

@@ -108,7 +108,7 @@ export const CartTray: React.FC<CartTrayProps> = ({ isDrawer, onClose }) => {
   };
 
   const content = (
-    <div className="flex flex-col gap-space-md bg-surface-container-lowest shadow-[0_12px_32px_-4px_rgba(15,23,42,0.08)] p-4 sm:p-space-lg border border-surface-container/60 rounded-3xl">
+    <div className="flex flex-col gap-space-md bg-redesign-light-surface dark:bg-redesign-dark-surface-card text-redesign-light-on-surface dark:text-redesign-dark-on-surface shadow-[0_12px_32px_-4px_rgba(15,23,42,0.08)] p-4 sm:p-space-lg border border-redesign-light-border dark:border-redesign-dark-border rounded-xl">
       {/* Tray Header */}
       <div className="flex justify-between items-center pb-space-xs">
         <div className="flex items-center gap-space-xs">
@@ -237,7 +237,7 @@ export const CartTray: React.FC<CartTrayProps> = ({ isDrawer, onClose }) => {
       )}
       {couponError && (
         <span className="font-medium text-error text-xs">
-          {couponErrorMessage || 'Invalid code. Try COFFEELOVER or JECRC50'}
+          {couponErrorMessage || 'Invalid or expired coupon code.'}
         </span>
       )}
 

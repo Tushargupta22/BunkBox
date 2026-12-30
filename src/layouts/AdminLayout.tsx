@@ -36,8 +36,8 @@ export const AdminLayout: React.FC = () => {
             <span className="material-symbols-outlined text-3xl">admin_panel_settings</span>
           </div>
 
-          <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold mb-1">
-            JECRC Cafeteria
+          <h2 className="font-headline text-headline-sm text-on-surface font-bold mb-1">
+            BUNKBOX
           </h2>
           <div className="text-xs font-bold uppercase tracking-wider text-primary mb-3">
             Admin Portal Access
@@ -77,7 +77,7 @@ export const AdminLayout: React.FC = () => {
           ) : (
             <>
               <p className="font-body-sm text-body-sm text-on-surface-variant mb-6">
-                Cafeteria operations, kitchen management, and inventory controls are restricted to authenticated cafeteria staff and managers.
+                BunkBox operations, kitchen management, and inventory controls are restricted to authenticated staff and managers.
               </p>
 
               <div className="w-full space-y-3">
@@ -134,11 +134,11 @@ export const AdminLayout: React.FC = () => {
         <div className="px-space-lg mb-space-lg flex items-center justify-between">
           <div className="flex items-center gap-space-xs">
             <img
-              src="/src/assets/logo.svg"
-              alt="JECRC Cafeteria Brand Logo"
-              className="h-7 w-auto object-contain"
+              src="/assets/stitch/bunkbox-logo.png"
+              alt="BUNKBOX Logo"
+              className="h-8 w-8 rounded-lg object-contain bg-redesign-dark-surface p-0.5"
             />
-            <span className="font-headline-sm text-headline-sm text-primary font-bold ml-1">Admin Portal</span>
+            <span className="font-headline text-headline-sm text-indigo-brand font-bold ml-1">Admin</span>
           </div>
           <button
             onClick={() => setIsMobileSidebarOpen(false)}
@@ -202,7 +202,7 @@ export const AdminLayout: React.FC = () => {
               <span className="material-symbols-outlined text-2xl">menu</span>
             </button>
             <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse shrink-0"></span>
-            <span className="hidden sm:inline truncate">JECRC Central Kitchen Hub - Live Active</span>
+            <span className="hidden sm:inline truncate">BunkBox Central Kitchen Hub - Live Active</span>
             <span className="sm:hidden font-bold truncate">Kitchen Hub</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-space-sm shrink-0">

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { Header } from '../components/common/Header';
-import { Footer } from '../components/common/Footer';
+import { BunkBoxHeader } from '../components/bunkbox/BunkBoxHeader';
+import { MobileBottomNav } from '../components/bunkbox/MobileBottomNav';
+import { BunkBoxFooter } from '../components/bunkbox/BunkBoxFooter';
+import { ToastNotification } from '../components/bunkbox/ToastNotification';
 import { SearchModal } from '../components/common/SearchModal';
 import { CartTray } from '../components/menu/CartTray';
 import { ReceiptModal } from '../components/orders/ReceiptModal';
@@ -16,14 +18,16 @@ export const StudentLayout: React.FC = () => {
   const { isAuthModalOpen, closeAuthModal, isEditProfileOpen, closeEditProfileModal } = useStudent();
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
-      <Header onOpenSearch={() => setIsSearchOpen(true)} />
-      
-      <main className="flex-1 w-full pt-24 sm:pt-28">
+    <div className="min-h-screen flex flex-col bg-redesign-light-surface dark:bg-redesign-dark-surface text-redesign-light-on-surface dark:text-redesign-dark-on-surface transition-colors duration-200 pb-16 lg:pb-0">
+      <BunkBoxHeader />
+
+      <main className="flex-1 w-full">
         <Outlet />
       </main>
 
-      <Footer />
+      <BunkBoxFooter />
+      <MobileBottomNav />
+      <ToastNotification />
 
       {/* Global Drawers & Modals */}
       <SearchModal

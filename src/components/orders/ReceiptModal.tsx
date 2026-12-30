@@ -20,11 +20,11 @@ export const ReceiptModal: React.FC = () => {
         {/* Brand & Title */}
         <div className="text-center pb-space-md border-b border-dashed border-surface-container">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary-fixed mb-space-xs text-primary font-black">
-            JC
+            BB
           </div>
-          <h3 className="font-headline-sm text-headline-sm text-on-surface">JECRC Cafeteria</h3>
+          <h3 className="font-headline text-headline-sm text-on-surface">BUNKBOX</h3>
           <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-            Campus Central Dining Hall • JECRC University
+            Campus Quick-Commerce &amp; Dining Hub
           </p>
           <div className="mt-2 inline-block px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
             Verified Tax Invoice &amp; Token
@@ -85,7 +85,7 @@ export const ReceiptModal: React.FC = () => {
             ||||| | |||| || ||| |||| | |||
           </div>
           <span className="text-[10px] text-on-surface-variant mt-1 font-mono">
-            TXN_RAZORPAY_{activeOrder.orderNumber.replace('#', '')}_JECRC
+            TXN_BUNKBOX_{activeOrder.orderNumber.replace('#', '')}
           </span>
         </div>
 

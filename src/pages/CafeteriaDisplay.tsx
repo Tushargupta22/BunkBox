@@ -82,7 +82,7 @@ export const CafeteriaDisplay: React.FC = () => {
             <div>
               <div className="flex items-center gap-space-xs">
                 <span className="font-headline-lg font-black text-headline-lg text-on-surface uppercase tracking-tight">
-                  JECRC Cafeteria
+                  BUNKBOX Campus TV
                 </span>
                 <span className="bg-primary-container px-space-xs py-space-2xs rounded-full font-label-md font-bold text-label-md text-on-primary-container uppercase tracking-wider">
                   LIVE
@@ -141,7 +141,7 @@ export const CafeteriaDisplay: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <span className="font-bold text-on-primary-container uppercase">WELCOME TO JECRC CAFETERIA! </span>
+                  <span className="font-bold text-on-primary-container uppercase">WELCOME TO BUNKBOX! </span>
                   Place your order today to claim the #1 spot on the Daily Leaderboard!
                 </>
               )}
@@ -245,7 +245,7 @@ export const CafeteriaDisplay: React.FC = () => {
                     ₹{rank1User.spend}
                   </div>
                   <span className="font-label-sm font-bold text-label-sm text-on-surface-variant uppercase tracking-wider">
-                    Total Cafeteria Tabs Today
+                    Total BunkBox Tabs Today
                   </span>
                 </div>
 
@@ -379,7 +379,7 @@ export const CafeteriaDisplay: React.FC = () => {
                 </span>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                Please show your digital QR or token from your JECRC student portal
+                Please show your digital QR or token from your BunkBox student portal
               </p>
 
               {/* Giant Glowing Ready Token Badges */}
@@ -443,7 +443,7 @@ export const CafeteriaDisplay: React.FC = () => {
                           {t.customerName}
                         </p>
                         <p className="max-w-[130px] font-body-sm text-body-sm text-on-surface-variant truncate">
-                          {t.items?.[0]?.name || 'Cafeteria Order'}
+                          {t.items?.[0]?.name || 'BunkBox Order'}
                         </p>
                       </div>
                       <div className="flex justify-center items-center bg-surface-container-high rounded-full w-10 h-10 text-primary">

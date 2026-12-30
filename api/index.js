@@ -4,18 +4,18 @@ import { bootstrapOwner } from '../backend/src/utils/bootstrapOwner.js';
 import Food from '../backend/src/models/Food.js';
 import { seedDatabase } from '../backend/src/scripts/seed.js';
 
-let isConnected = false;
+let isBootstrapped = false;
 
 export default async function handler(req, res) {
   try {
-    if (!isConnected) {
-      await connectDB();
+    await connectDB();
+    if (!isBootstrapped) {
       await bootstrapOwner();
       const foodCount = await Food.countDocuments();
       if (foodCount === 0) {
         await seedDatabase();
       }
-      isConnected = true;
+      isBootstrapped = true;
     }
     return app(req, res);
   } catch (error) {

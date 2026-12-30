@@ -50,13 +50,13 @@ export const OwnerLogin: React.FC = () => {
       <div className="relative w-full max-w-md bg-surface-container-lowest border border-surface-container/80 rounded-3xl p-6 sm:p-8 shadow-xl">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-primary-container/15 text-primary flex items-center justify-center mb-3 shadow-inner">
-            <span className="material-symbols-outlined text-3xl">storefront</span>
+          <div className="w-16 h-16 rounded-2xl bg-redesign-dark-surface border border-redesign-dark-border p-1.5 flex items-center justify-center mb-3 shadow-md">
+            <img src="/assets/stitch/bunkbox-logo.png" alt="BUNKBOX logo" className="w-full h-full object-contain rounded-xl" />
           </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full mb-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-brand bg-indigo-soft px-3 py-1 rounded-full mb-2">
             Owner Management Portal
           </span>
-          <h1 className="text-2xl font-bold text-on-surface">JECRC Cafeteria</h1>
+          <h1 className="text-2xl font-headline font-bold text-on-surface">BUNKBOX</h1>
           <p className="text-xs text-on-surface-variant mt-1">
             Sign in to manage campus deals, coupons, rewards, and highlights
           </p>
@@ -151,7 +151,7 @@ export const OwnerLogin: React.FC = () => {
               className="text-xs text-primary hover:underline inline-flex items-center gap-1"
             >
               <span className="material-symbols-outlined text-sm">arrow_back</span>
-              Back to Cafeteria Home
+              Back to BunkBox Home
             </Link>
           </div>
         </div>

@@ -1,307 +1,294 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useOrder } from '../context/OrderContext';
 import { useStudent } from '../context/StudentContext';
+import { useAdminKitchen } from '../context/AdminKitchenContext';
+import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
+import { CampusDeliveryMap } from '../components/bunkbox/CampusDeliveryMap';
+
+type OrderFilter = 'all' | 'active' | 'past';
 
 export const TrackOrder: React.FC = () => {
-  const { activeOrder, secondsRemaining, setIsReceiptModalOpen, orderHistory } = useOrder();
-  const { isAuthenticated, openAuthModal } = useStudent();
+  const { activeOrder, orderHistory, secondsRemaining, isLoadingOrders, setIsReceiptModalOpen } = useOrder();
+  const { isAuthenticated } = useStudent();
+  const { menuItems } = useAdminKitchen();
+  const { addToCart } = useCart();
+  const { showToast } = useToast();
+  const [filter, setFilter] = useState<OrderFilter>('all');
 
-  const formatCountdown = (secs: number) => {
-    if (secs <= 0) return '🍔 Ready at Counter 2!';
-    const mins = Math.floor(secs / 60);
-    const remainder = secs % 60;
-    return `⏱ ${mins}m ${remainder < 10 ? '0' : ''}${remainder}s remaining`;
+  const activeOrders = useMemo(
+    () => orderHistory.filter((o) => o.status !== 'completed'),
+    [orderHistory]
+  );
+
+  const pastOrders = useMemo(
+    () => orderHistory.filter((o) => o.status === 'completed'),
+    [orderHistory]
+  );
+
+  const liveOrder = activeOrder && activeOrder.status !== 'completed' ? activeOrder : activeOrders[0] || null;
+
+  const etaLabel = useMemo(() => {
+    if (!liveOrder) return '';
+    if (liveOrder.status === 'ready') return 'Ready now';
+    if (liveOrder.status === 'completed') return 'Completed';
+    if (secondsRemaining > 0) {
+      const mins = Math.floor(secondsRemaining / 60);
+      const secs = secondsRemaining % 60;
+      return `${mins}:${String(secs).padStart(2, '0')} ETA`;
+    }
+    return `~${liveOrder.etaMinutes || 8} mins`;
+  }, [liveOrder, secondsRemaining]);
+
+  const handleReorder = (rawItemNames: string[]) => {
+    let added = 0;
+    for (const rawName of rawItemNames) {
+      const cleanName = rawName.replace(/^\d+x\s*/i, '').trim().toLowerCase();
+      const found = menuItems.find(
+        (m) => m.name.toLowerCase() === cleanName && m.inStock
+      );
+      if (found) {
+        addToCart(found, 1);
+        added += 1;
+      }
+    }
+    if (added > 0) {
+      showToast(`${added} item${added > 1 ? 's' : ''} added to box for reorder`);
+    } else {
+      showToast('Items are currently unavailable — browse menu to reorder', 'info');
+    }
   };
 
-  if (!isAuthenticated) {
-    return (
-      <div className="w-full bg-surface min-h-[80vh] flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-md w-full bg-surface-container-lowest border border-surface-container p-5 sm:p-8 rounded-3xl shadow-xl text-center flex flex-col items-center">
-          <div className="w-16 h-16 rounded-2xl bg-primary-container/10 text-primary flex items-center justify-center mb-4">
-            <span className="material-symbols-outlined text-3xl">receipt_long</span>
-          </div>
-          <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold mb-2">
-            Sign In to Track Orders
-          </h2>
-          <p className="font-body-sm text-body-sm text-on-surface-variant mb-6">
-            Real-time kitchen broadcast, pickup token status, and digital GST invoices are linked to your university account.
-          </p>
-          <div className="w-full space-y-3">
-            <button
-              onClick={() => openAuthModal('login', 'student')}
-              className="w-full py-3 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg font-bold shadow hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-lg">login</span>
-              <span>Sign In to Your Account</span>
-            </button>
-            <Link
-              to="/menu"
-              className="w-full py-2.5 rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-colors flex items-center justify-center gap-1.5"
-            >
-              <span>Explore Cafeteria Menu</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const progressSteps = liveOrder
+    ? liveOrder.status === 'ready' || liveOrder.status === 'completed'
+      ? 3
+      : liveOrder.status === 'preparing'
+      ? 2
+      : 1
+    : 0;
 
   return (
-    <div className="w-full bg-surface min-h-screen">
-      <div className="w-full max-w-container-max mx-auto px-gutter-mobile sm:px-gutter-desktop py-6 sm:py-space-xl space-y-space-xl sm:space-y-space-2xl">
-        {/* Live Kitchen Ticket Card */}
-        {activeOrder ? (
-          <div className="w-full bg-surface-container-lowest rounded-3xl p-4 sm:p-space-lg md:p-space-xl shadow-xl relative overflow-hidden border border-surface-container/60">
-            {/* Ambient Background Glows */}
-            <div className="absolute -right-24 -top-24 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div className="absolute -left-20 -bottom-20 w-72 h-72 bg-secondary-container/15 rounded-full blur-2xl pointer-events-none"></div>
+    <div className="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg lg:py-gutter-xl flex flex-col gap-gutter-xl lg:gap-section">
+      {/* Page Header + Filter */}
+      <section aria-labelledby="orders-page-title" className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div className="flex items-baseline gap-gutter-sm">
+          <h1 id="orders-page-title" className="font-headline text-headline-lg text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+            Your Orders
+          </h1>
+          <span className="font-mono text-mono-sm text-indigo-brand dark:text-indigo-bright tabular-nums">
+            {activeOrders.length} Active
+          </span>
+        </div>
 
-            {/* Ticket Header & Status */}
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-space-md mb-space-lg sm:mb-space-xl relative z-10">
-              <div className="space-y-space-2xs">
-                <div className="flex flex-wrap items-center gap-space-xs">
-                  <span className="px-space-xs py-0.5 rounded-full bg-primary-container/15 text-primary font-label-md text-xs sm:text-label-md font-bold">
-                    LIVE KITCHEN TICKET
-                  </span>
-                  <span className="font-headline-sm text-lg sm:text-headline-sm text-on-surface font-bold">
-                    Order {activeOrder.orderNumber}
-                  </span>
-                  <span className="text-outline-variant">•</span>
-                  <span className="font-body-md text-sm sm:text-body-md text-on-surface-variant font-medium">
-                    {activeOrder.station}
-                  </span>
-                </div>
-                <p className="font-body-sm text-xs sm:text-body-sm text-on-surface-variant flex items-center gap-space-2xs">
-                  <span className="inline-block w-2 h-2 rounded-full bg-secondary animate-ping"></span>
-                  <span>Real-time kitchen broadcast synced with Counter Display</span>
-                </p>
-              </div>
+        <div
+          role="tablist"
+          aria-label="Filter orders"
+          className="grid grid-cols-3 w-full sm:w-80 p-1 rounded-full bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border"
+        >
+          {(['all', 'active', 'past'] as OrderFilter[]).map((key) => {
+            const selected = filter === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setFilter(key)}
+                className={`py-1.5 rounded-full font-label text-label-sm capitalize transition-colors ${
+                  selected
+                    ? 'bg-redesign-light-on-surface dark:bg-redesign-dark-on-surface text-redesign-light-surface dark:text-redesign-dark-surface shadow-sm'
+                    : 'text-redesign-light-on-variant dark:text-redesign-dark-on-variant'
+                }`}
+              >
+                {key}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-              <div className="flex flex-wrap items-center gap-2 sm:gap-space-md w-full sm:w-auto">
-                <div className="flex items-center gap-space-xs bg-surface-container px-3 sm:px-space-md py-2 sm:py-space-xs rounded-2xl shadow-sm">
-                  <span className="font-label-sm text-xs sm:text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">
-                    Pickup Token
-                  </span>
-                  <div className="font-headline-lg text-2xl sm:text-headline-lg text-primary tracking-tight font-black leading-none ml-1">
-                    {activeOrder.tokenNumber}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-space-xs bg-primary-container text-on-primary px-3 sm:px-space-md py-2 sm:py-space-xs rounded-2xl shadow-md">
-                  <span className="material-symbols-outlined text-lg sm:text-xl animate-spin" style={{ animationDuration: '3s' }}>
-                    timer
-                  </span>
-                  <div className="flex flex-col">
-                    <span className="font-label-sm text-xs sm:text-label-sm leading-none opacity-90">Estimated ETA</span>
-                    <span className="font-title-md text-sm sm:text-title-md font-bold leading-tight">
-                      {formatCountdown(secondsRemaining)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 4-Stage Visual Timeline */}
-            <div className="relative z-10 mb-space-2xl">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-space-md relative">
-                {/* Step 1: Order Placed */}
-                <div className={`flex flex-col p-space-md rounded-2xl transition-all ${
-                  activeOrder.status === 'new'
-                    ? 'bg-surface-container-lowest shadow-lg border-2 border-primary-container/40'
-                    : 'bg-surface-container-low'
-                }`}>
-                  <div className="flex items-center justify-between mb-space-xs">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-label-md text-label-md shadow-sm ${
-                      activeOrder.status !== 'new'
-                        ? 'bg-secondary text-on-secondary'
-                        : 'bg-primary-container text-on-primary'
-                    }`}>
-                      <span className="material-symbols-outlined text-sm font-bold">
-                        {activeOrder.status !== 'new' ? 'check' : 'receipt'}
-                      </span>
-                    </div>
-                    <span className="font-label-sm text-label-sm text-secondary font-semibold">
-                      {activeOrder.createdAt}
-                    </span>
-                  </div>
-                  <div className="font-title-md text-title-md text-on-surface font-bold">Order Placed</div>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs">Kitchen Received &amp; Verified</p>
-                </div>
-
-                {/* Step 2: Preparing on Grill */}
-                <div className={`flex flex-col p-space-md rounded-2xl transition-all ${
-                  activeOrder.status === 'preparing'
-                    ? 'bg-surface-container-lowest shadow-lg border-2 border-primary-container/60'
-                    : activeOrder.status === 'ready' || activeOrder.status === 'completed'
-                    ? 'bg-surface-container-low'
-                    : 'bg-surface-container-low opacity-60'
-                }`}>
-                  <div className="flex items-center justify-between mb-space-xs">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-label-md text-label-md shadow-sm ${
-                      activeOrder.status === 'ready' || activeOrder.status === 'completed'
-                        ? 'bg-secondary text-on-secondary'
-                        : activeOrder.status === 'preparing'
-                        ? 'bg-primary-container text-on-primary shadow-[0_0_16px_rgba(255,94,58,0.5)]'
-                        : 'bg-surface-container-highest text-on-surface-variant'
-                    }`}>
-                      <span className={`material-symbols-outlined text-sm ${activeOrder.status === 'preparing' ? 'animate-pulse' : ''}`}>
-                        {activeOrder.status === 'ready' || activeOrder.status === 'completed' ? 'check' : 'skillet'}
-                      </span>
-                    </div>
-                    <span className={`font-label-sm text-label-sm px-space-xs py-0.5 rounded-full font-bold ${
-                      activeOrder.status === 'preparing'
-                        ? 'bg-primary-container/20 text-primary'
-                        : 'text-on-surface-variant'
-                    }`}>
-                      {activeOrder.status === 'preparing' ? 'ACTIVE' : activeOrder.status === 'ready' || activeOrder.status === 'completed' ? 'Done' : 'Queued'}
-                    </span>
-                  </div>
-                  <div className={`font-title-md text-title-md font-bold ${activeOrder.status === 'preparing' ? 'text-primary' : 'text-on-surface'}`}>
-                    Preparing on Grill
-                  </div>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs">
-                    Chef Marco assembling fresh order
-                  </p>
-                </div>
-
-                {/* Step 3: Ready at Counter */}
-                <div className={`flex flex-col p-space-md rounded-2xl transition-all ${
-                  activeOrder.status === 'ready'
-                    ? 'bg-secondary-container text-on-secondary-container shadow-md border-2 border-secondary'
-                    : activeOrder.status === 'completed'
-                    ? 'bg-surface-container-low'
-                    : 'bg-surface-container-low opacity-60'
-                }`}>
-                  <div className="flex items-center justify-between mb-space-xs">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-label-md text-label-md ${
-                      activeOrder.status === 'completed'
-                        ? 'bg-secondary text-on-secondary'
-                        : activeOrder.status === 'ready'
-                        ? 'bg-secondary text-on-secondary animate-bounce'
-                        : 'bg-surface-container-highest text-on-surface-variant'
-                    }`}>
-                      <span className="material-symbols-outlined text-sm">
-                        {activeOrder.status === 'completed' ? 'check' : 'lunch_dining'}
-                      </span>
-                    </div>
-                    <span className={`font-label-sm text-label-sm font-bold ${activeOrder.status === 'ready' ? 'text-secondary' : 'text-on-surface-variant'}`}>
-                      {activeOrder.status === 'ready' ? 'READY NOW' : activeOrder.status === 'completed' ? 'Collected' : 'Pending'}
-                    </span>
-                  </div>
-                  <div className="font-title-md text-title-md text-on-surface font-bold">Ready at Counter</div>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs">
-                    Present Token {activeOrder.tokenNumber} to collect
-                  </p>
-                </div>
-
-                {/* Step 4: Completed */}
-                <div className={`flex flex-col p-space-md rounded-2xl transition-all ${
-                  activeOrder.status === 'completed'
-                    ? 'bg-surface-container-lowest shadow-md border-2 border-secondary'
-                    : 'bg-surface-container-low opacity-60'
-                }`}>
-                  <div className="flex items-center justify-between mb-space-xs">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-label-md text-label-md ${
-                      activeOrder.status === 'completed'
-                        ? 'bg-secondary text-on-secondary'
-                        : 'bg-surface-container-highest text-on-surface-variant'
-                    }`}>
-                      <span className="material-symbols-outlined text-sm">done_all</span>
-                    </div>
-                    <span className="font-label-sm text-label-sm text-on-surface-variant">
-                      {activeOrder.status === 'completed' ? 'Delivered' : 'Awaiting pickup'}
-                    </span>
-                  </div>
-                  <div className="font-title-md text-title-md text-on-surface font-bold">Completed &amp; Enjoyed</div>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs">
-                    Loyalty points credited to wallet
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Tray Contents & Payment Row */}
-            <div className="pt-space-md bg-surface-container-low p-3 sm:p-space-md rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md relative z-10">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-space-sm">
-                <span className="font-label-md text-xs sm:text-label-md text-on-surface-variant uppercase tracking-wider font-semibold">
-                  Tray Contents:
-                </span>
-                {activeOrder.items.map((it, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-space-2xs bg-surface-container-lowest px-2 sm:px-space-xs py-0.5 sm:py-1 rounded-full shadow-sm"
-                  >
-                    <span className={`w-2 h-2 rounded-full ${idx % 2 === 0 ? 'bg-secondary' : 'bg-primary-container'}`}></span>
-                    <span className="font-title-md text-xs sm:text-title-md text-on-surface font-medium">{it.name}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center justify-between w-full md:w-auto gap-3 sm:gap-space-md pt-2 md:pt-0 border-t md:border-t-0 border-surface-container/60">
-                <div className="text-left md:text-right">
-                  <span className="font-label-sm text-xs text-on-surface-variant block">Razorpay Confirmed</span>
-                  <span className="font-headline-sm text-lg sm:text-headline-sm text-secondary font-black">
-                    ₹{activeOrder.totalAmount}.00
-                  </span>
-                </div>
-                <button
-                  onClick={() => setIsReceiptModalOpen(true)}
-                  className="flex items-center gap-1.5 sm:gap-space-2xs px-3 sm:px-space-md py-1.5 sm:py-space-xs rounded-full bg-surface-container-highest text-on-surface hover:bg-surface-container transition-all font-label-md text-xs sm:text-label-md shadow-sm font-bold cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-sm sm:text-base">receipt_long</span>
-                  <span>Digital Receipt</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="p-6 sm:p-space-3xl bg-surface-container-lowest rounded-3xl text-center shadow-md">
-            <span className="material-symbols-outlined text-5xl sm:text-6xl text-outline mb-2">fastfood</span>
-            <h2 className="font-headline-md text-xl sm:text-headline-md font-bold">No Active Kitchen Ticket</h2>
-            <p className="font-body-md text-sm sm:text-body-md text-on-surface-variant mt-1 max-w-md mx-auto">
-              You haven't placed an order yet this lunch session. Browse the cafeteria menu to order fresh meals.
+      {!isAuthenticated ? (
+        <section className="p-gutter-xl rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border text-center flex flex-col items-center gap-gutter-md">
+          <span className="w-14 h-14 rounded-full bg-indigo-soft text-indigo-on-soft inline-flex items-center justify-center">
+            <span className="material-symbols-outlined text-headline-lg" aria-hidden="true">receipt_long</span>
+          </span>
+          <div className="max-w-md flex flex-col gap-1">
+            <h2 className="font-headline text-headline-md">Sign in to track your orders</h2>
+            <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+              View real-time kitchen status, pickup token numbers, receipts, and quick reorder history.
             </p>
-            <Link
-              to="/menu"
-              className="mt-6 inline-flex items-center gap-2 px-space-lg py-2.5 sm:py-3 rounded-full bg-primary-container text-on-primary font-bold shadow-md hover:bg-primary"
-            >
-              <span>Explore Cafeteria Menu</span>
-              <span className="material-symbols-outlined text-sm">arrow_forward</span>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-gutter-sm">
+            <Link to="/login" className="px-gutter-xl py-gutter-sm rounded-full bg-orange text-on-orange font-label text-label-lg">
+              Login
+            </Link>
+            <Link to="/menu" className="px-gutter-xl py-gutter-sm rounded-full bg-redesign-light-surface-low dark:bg-redesign-dark-surface-high border border-redesign-light-border dark:border-redesign-dark-border font-label text-label-lg">
+              Browse Menu
             </Link>
           </div>
-        )}
-
-        {/* Previous Orders History */}
-        <section className="space-y-space-md">
-          <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface">Recent Meal History</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
-            {orderHistory.map(order => (
-              <div
-                key={order.id}
-                className="p-space-md rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow border border-surface-container/60"
-              >
-                <div className="flex justify-between items-center mb-space-xs">
-                  <span className="font-title-md text-title-md font-bold text-primary">{order.tokenNumber}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
-                    {order.createdAt}
-                  </span>
-                </div>
-                <div className="font-label-md text-label-md text-on-surface font-semibold mb-1">
-                  {order.customerName} • {order.orderNumber}
-                </div>
-                <p className="font-body-sm text-body-sm text-on-surface-variant mb-space-sm">
-                  {order.items.map(i => i.name).join(', ')}
-                </p>
-                <div className="flex justify-between items-center pt-2 border-t border-surface-container font-label-sm text-label-sm">
-                  <span className="text-secondary font-bold">₹{order.totalAmount}.00</span>
-                  <span className="text-on-surface-variant">{order.paymentMethod}</span>
-                </div>
-              </div>
-            ))}
-          </div>
         </section>
-      </div>
+      ) : isLoadingOrders ? (
+        <div className="h-72 rounded-xl bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border animate-pulse" />
+      ) : (
+        <>
+          {/* Live Order Map + Status Card */}
+          {(filter === 'all' || filter === 'active') && (
+            <section aria-labelledby="live-order-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+              {liveOrder ? (
+                <>
+                  <div className="lg:col-span-7">
+                    <CampusDeliveryMap
+                      status={liveOrder.status}
+                      tokenNumber={liveOrder.tokenNumber || liveOrder.orderNumber || 'ORDER'}
+                      station={liveOrder.station || 'Counter #01'}
+                      etaLabel={etaLabel}
+                    />
+                  </div>
+
+                  <div className="lg:col-span-5 flex flex-col gap-gutter-sm">
+                    <h2 id="live-order-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                      Active Order
+                    </h2>
+
+                    <article className="flex-1 p-gutter-lg rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-mint-brand/40 dark:border-mint-soft/40 shadow-sm flex flex-col justify-between gap-gutter-md">
+                      <div className="flex items-start justify-between gap-gutter-sm">
+                        <div className="flex items-center gap-gutter-sm min-w-0">
+                          <span className="w-11 h-11 rounded-full bg-mint-soft text-mint-on-soft inline-flex items-center justify-center shrink-0">
+                            <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                              {liveOrder.status === 'ready' ? 'check_circle' : 'restaurant'}
+                            </span>
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-gutter-xs">
+                              <span className="font-mono text-mono-sm text-mint-on-soft dark:text-mint-soft tabular-nums">
+                                {liveOrder.orderNumber || `#${liveOrder.tokenNumber}`}
+                              </span>
+                              <span className="px-gutter-xs py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-[11px] tabular-nums">
+                                {etaLabel}
+                              </span>
+                            </div>
+                            <h3 className="font-title text-title-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                              {liveOrder.status === 'ready'
+                                ? 'Ready for Pickup'
+                                : liveOrder.status === 'preparing'
+                                ? 'Preparing in Kitchen'
+                                : 'Pending Acceptance'}
+                            </h3>
+                          </div>
+                        </div>
+                        <span className="font-headline text-headline-md tabular-nums shrink-0">
+                          ₹{liveOrder.totalAmount}
+                        </span>
+                      </div>
+
+                      {/* 3-Step Kitchen Progress */}
+                      <div className="flex flex-col gap-gutter-xs p-gutter-md rounded-lg bg-redesign-light-surface-low dark:bg-redesign-dark-surface-low border border-redesign-light-border dark:border-redesign-dark-border">
+                        <div className="grid grid-cols-3 gap-1.5">
+                          <div className={`h-2 rounded-full ${progressSteps >= 1 ? 'bg-mint-brand dark:bg-mint-soft' : 'bg-redesign-light-border dark:bg-redesign-dark-surface-high'}`} />
+                          <div className={`h-2 rounded-full ${progressSteps >= 2 ? 'bg-mint-brand dark:bg-mint-soft' : 'bg-redesign-light-border dark:bg-redesign-dark-surface-high'}`} />
+                          <div className={`h-2 rounded-full ${progressSteps >= 3 ? 'bg-mint-brand dark:bg-mint-soft' : 'bg-redesign-light-border dark:bg-redesign-dark-surface-high'}`} />
+                        </div>
+                        <div className="flex items-center justify-between text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+                          <span className={progressSteps >= 1 ? 'font-label text-mint-on-soft dark:text-mint-soft' : ''}>Pending</span>
+                          <span className={progressSteps >= 2 ? 'font-label text-mint-on-soft dark:text-mint-soft' : ''}>Preparing</span>
+                          <span className={progressSteps >= 3 ? 'font-label text-mint-on-soft dark:text-mint-soft' : ''}>Ready</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-redesign-light-border dark:border-redesign-dark-border">
+                        <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant truncate">
+                          {liveOrder.items.map((i) => i.name).join(', ')}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setIsReceiptModalOpen(true)}
+                          className="px-gutter-md py-gutter-xs rounded-full bg-apple-blue-brand dark:bg-apple-blue-bright text-apple-blue-on-brand dark:text-apple-blue-on-bright font-label text-label-sm shrink-0 active:scale-95 transition-transform"
+                        >
+                          Receipt
+                        </button>
+                      </div>
+                    </article>
+                  </div>
+                </>
+              ) : (
+                <div className="lg:col-span-12 p-gutter-xl rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+                  <div className="flex items-center gap-gutter-md">
+                    <span className="w-12 h-12 rounded-full bg-indigo-soft text-indigo-on-soft inline-flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-headline-md" aria-hidden="true">lunch_dining</span>
+                    </span>
+                    <div>
+                      <h2 id="live-order-heading" className="font-title text-title-md">No active orders right now</h2>
+                      <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+                        Place an order from the menu to track live kitchen preparation here.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/menu"
+                    className="px-gutter-lg py-gutter-xs rounded-full bg-apple-blue-brand dark:bg-apple-blue-bright text-apple-blue-on-brand dark:text-apple-blue-on-bright font-label text-label-sm shrink-0"
+                  >
+                    Order Now
+                  </Link>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Past Orders */}
+          {(filter === 'all' || filter === 'past') && (
+            <section aria-labelledby="past-orders-heading" className="flex flex-col gap-gutter-md">
+              <h2 id="past-orders-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                Past Orders
+              </h2>
+
+              {pastOrders.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+                  {pastOrders.map((ord) => (
+                    <article
+                      key={ord.id}
+                      className="p-gutter-md rounded-xl bg-redesign-light-surface dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border flex items-center gap-gutter-md"
+                    >
+                      <span className="w-16 h-16 rounded-lg bg-redesign-light-surface-low dark:bg-redesign-dark-surface-high text-indigo-brand dark:text-indigo-bright inline-flex items-center justify-center shrink-0">
+                        <span className="material-symbols-outlined text-headline-md" aria-hidden="true">restaurant</span>
+                      </span>
+                      <div className="flex-1 min-w-0 flex flex-col gap-1">
+                        <div className="flex items-center justify-between gap-gutter-xs">
+                          <span className="font-mono text-mono-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums truncate">
+                            {ord.orderNumber || `#${ord.tokenNumber}`}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded-full bg-mint-soft text-mint-on-soft font-label text-[11px] shrink-0">
+                            Completed
+                          </span>
+                        </div>
+                        <h3 className="font-title text-title-sm truncate">
+                          {ord.items.map((i) => i.name).join(', ')}
+                        </h3>
+                        <div className="flex items-center justify-between pt-1 gap-2">
+                          <span className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant tabular-nums truncate">
+                            {ord.createdAt} · ₹{ord.totalAmount}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleReorder(ord.items.map((i) => i.name))}
+                            className="px-gutter-sm py-1 rounded-full bg-apple-blue-brand dark:bg-apple-blue-bright text-apple-blue-on-brand dark:text-apple-blue-on-bright font-label text-label-sm active:scale-95 transition-transform shrink-0"
+                          >
+                            Reorder
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-gutter-lg rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border text-center text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+                  No completed orders yet.
+                </div>
+              )}
+            </section>
+          )}
+        </>
+      )}
     </div>
   );
 };

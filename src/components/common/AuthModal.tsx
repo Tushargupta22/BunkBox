@@ -152,7 +152,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
           </div>
 
           <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-            JECRC Cafeteria
+            BUNKBOX
           </h2>
           <div className="text-xs uppercase tracking-wider font-bold text-primary mt-0.5">
             {portal === 'admin' ? 'Admin Portal' : 'Student & Staff Dining'}
@@ -167,7 +167,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
                 : 'Sign in to order, track live preparation, and earn rewards'
               : portal === 'admin'
               ? 'Register authorized management account with administrative access key'
-              : 'Create your cafeteria account to skip queues & pre-order meals'}
+              : 'Create your BunkBox account to skip queues & pre-order meals'}
           </p>
         </div>
 
@@ -407,7 +407,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
             {loading ? (
               <span className="inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             ) : mode === 'login' ? (
-              portal === 'admin' ? 'Sign In to Admin Portal' : 'Sign In to Cafeteria'
+              portal === 'admin' ? 'Sign In to Admin Portal' : 'Sign In to BunkBox'
             ) : mode === 'register' ? (
               portal === 'admin' ? 'Create Admin Account' : 'Create Student Account'
             ) : (
@@ -433,7 +433,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
             </button>
           ) : (
             <div className="flex items-center justify-center gap-1.5">
-              <span>Cafeteria Staff or Manager?</span>
+              <span>BunkBox Staff or Manager?</span>
               <button
                 type="button"
                 onClick={() => {

@@ -1,313 +1,321 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAdminKitchen } from '../context/AdminKitchenContext';
-import { FoodCard } from '../components/menu/FoodCard';
-import { CartTray } from '../components/menu/CartTray';
+import { MenuItem } from '../data/mockData';
+import { BUNKBOX_CATEGORIES, CategoryGrid } from '../components/bunkbox/CategoryGrid';
+import { BunkProductCard } from '../components/bunkbox/BunkProductCard';
+import { CampusSearchBar } from '../components/bunkbox/CampusSearchBar';
+
+type AisleKey = 'all' | 'food' | 'campus' | 'night';
+
+const matchesCategory = (item: MenuItem, keywords: string[]) => {
+  const hay = `${item.name} ${item.category} ${item.description}`.toLowerCase();
+  return keywords.some((kw) => hay.includes(kw));
+};
 
 export const Menu: React.FC = () => {
   const { menuItems, isLoadingMenu } = useAdminKitchen();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialQuery = searchParams.get('q') || '';
+  const initialCat = searchParams.get('cat') || 'all';
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All Items');
-  const [vegOnly, setVegOnly] = useState<boolean>(false);
-  const [bestsellerOnly, setBestsellerOnly] = useState<boolean>(false);
-  const [underTenMinOnly, setUnderTenMinOnly] = useState<boolean>(false);
-  const [plusDealsOnly, setPlusDealsOnly] = useState<boolean>(false);
+  const [query, setQuery] = useState(initialQuery);
+  const [aisle, setAisle] = useState<AisleKey>('all');
+  const [selectedCat, setSelectedCat] = useState(initialCat);
+  const [vegOnly, setVegOnly] = useState(false);
 
-  const categories = [
-    { name: 'All Items', icon: '' },
-    { name: 'Bread Station Sandwich', icon: '🥪' },
-    { name: 'Burger', icon: '🍔' },
-    { name: 'Pizza', icon: '🍕' },
-    { name: 'Pasta', icon: '🍝' },
-    { name: 'Chin se Chinese', icon: '🥢' },
-    { name: 'Rolls', icon: '🌯' },
-    { name: 'Maggi Delight', icon: '🍜' },
-    { name: 'Fryday', icon: '🍟' },
-    { name: 'Ice With Milk Shakes', icon: '🥤' },
-    { name: 'Coffee & Tea', icon: '☕' },
-    { name: 'Products on MRP', icon: '🏷️' },
-    { name: 'Meals & Thalis', icon: '🍱' },
-    { name: 'Healthy & Greens', icon: '🥗' },
-    { name: 'Breakfast', icon: '🍳' },
-    { name: 'Snacks & Sides', icon: '🍿' }
-  ].filter(cat => {
-    if (cat.name === 'All Items') return true;
-    const count = menuItems.filter(item =>
-      item.category.toLowerCase() === cat.name.toLowerCase() ||
-      item.category.toLowerCase().includes(cat.name.toLowerCase()) ||
-      cat.name.toLowerCase().includes(item.category.toLowerCase())
-    ).length;
-    return count > 0 || [
-      'Bread Station Sandwich', 'Burger', 'Pizza', 'Pasta',
-      'Chin se Chinese', 'Rolls', 'Maggi Delight', 'Fryday',
-      'Ice With Milk Shakes', 'Coffee & Tea', 'Products on MRP'
-    ].includes(cat.name);
-  });
+  useEffect(() => {
+    const q = searchParams.get('q') || '';
+    const c = searchParams.get('cat') || 'all';
+    setQuery(q);
+    setSelectedCat(c);
+  }, [searchParams]);
 
-  const getCategoryCount = (categoryName: string) => {
-    if (categoryName === 'All Items') return menuItems.length;
-    return menuItems.filter(item =>
-      item.category.toLowerCase() === categoryName.toLowerCase() ||
-      item.category.toLowerCase().includes(categoryName.toLowerCase()) ||
-      categoryName.toLowerCase().includes(item.category.toLowerCase())
-    ).length;
+  // Clean storefront list (exclude internal test-token rows)
+  const realFoods = useMemo(
+    () => menuItems.filter((item) => item.price > 0 && !/test token/i.test(item.name)),
+    [menuItems]
+  );
+
+  // Compute real counts per Stitch category
+  const categoryCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const cat of BUNKBOX_CATEGORIES) {
+      map[cat.id] = realFoods.filter((f) => matchesCategory(f, cat.matchKeywords)).length;
+    }
+    return map;
+  }, [realFoods]);
+
+  const filteredFoods = useMemo(() => {
+    return realFoods.filter((item) => {
+      if (vegOnly && !item.isVeg) return false;
+      if (query.trim()) {
+        const q = query.trim().toLowerCase();
+        const hay = `${item.name} ${item.category} ${item.description} ${item.station}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (selectedCat && selectedCat !== 'all') {
+        const def = BUNKBOX_CATEGORIES.find((c) => c.id === selectedCat);
+        if (def) return matchesCategory(item, def.matchKeywords);
+      }
+      return true;
+    });
+  }, [realFoods, query, selectedCat, vegOnly]);
+
+  const foodAisleItems = useMemo(
+    () =>
+      filteredFoods.filter((f) => {
+        const isNight = matchesCategory(f, ['ice', 'sundae', 'waffle', 'dessert', 'sweet', 'brownie', 'cake']);
+        return !isNight;
+      }),
+    [filteredFoods]
+  );
+
+  const nightAisleItems = useMemo(
+    () =>
+      filteredFoods.filter((f) =>
+        matchesCategory(f, ['ice', 'sundae', 'waffle', 'dessert', 'sweet', 'brownie', 'cake', 'coffee', 'maggi'])
+      ),
+    [filteredFoods]
+  );
+
+  const campusAisleItems = useMemo(
+    () =>
+      filteredFoods.filter((f) =>
+        matchesCategory(f, ['stationery', 'pen', 'notebook', 'highlighter', 'print', 'xerox', 'kit', 'essential'])
+      ),
+    [filteredFoods]
+  );
+
+  const handleSelectCat = (catId: string) => {
+    setSelectedCat(catId);
+    const next = new URLSearchParams(searchParams);
+    if (catId === 'all') next.delete('cat');
+    else next.set('cat', catId);
+    setSearchParams(next, { replace: true });
+    if (catId !== 'all') {
+      const def = BUNKBOX_CATEGORIES.find((c) => c.id === catId);
+      if (def) setAisle(def.aisle);
+    } else {
+      setAisle('all');
+    }
   };
 
-  const filteredItems = menuItems.filter(item => {
-    // Search filter
-    if (searchQuery.trim()) {
-      const match = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                    item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                    item.station.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                    item.category.toLowerCase().includes(searchQuery.toLowerCase());
-      if (!match) return false;
-    }
+  const handleSearch = (val: string) => {
+    setQuery(val);
+    const next = new URLSearchParams(searchParams);
+    if (val.trim()) next.set('q', val.trim());
+    else next.delete('q');
+    setSearchParams(next, { replace: true });
+  };
 
-    // Category filter
-    if (selectedCategory !== 'All Items') {
-      const catMatch = item.category.toLowerCase() === selectedCategory.toLowerCase() ||
-                        item.category.toLowerCase().includes(selectedCategory.toLowerCase()) ||
-                        selectedCategory.toLowerCase().includes(item.category.toLowerCase());
-      if (!catMatch) return false;
-    }
+  const aisleTabs: { key: AisleKey; label: string }[] = [
+    { key: 'all', label: 'All Aisles' },
+    { key: 'food', label: 'Food & Brews' },
+    { key: 'campus', label: 'Campus Essentials' },
+    { key: 'night', label: 'Late Night' },
+  ];
 
-    // Quick filters
-    if (vegOnly && !item.isVeg) return false;
-    if (bestsellerOnly && !item.isPopular) return false;
-    if (underTenMinOnly) {
-      const minutes = parseInt(item.prepTime) || 15;
-      if (minutes > 10) return false;
-    }
-    if (plusDealsOnly && !item.originalPrice) return false;
-
-    return true;
-  });
+  const activeCatDef = BUNKBOX_CATEGORIES.find((c) => c.id === selectedCat);
 
   return (
-    <div className="w-full bg-surface min-h-screen">
-      {/* Subtle Ambient Glow Orbs behind main content */}
-      <div className="relative w-full max-w-container-max mx-auto px-gutter-mobile sm:px-gutter-desktop py-4 sm:py-space-lg">
-        <div className="absolute -top-16 left-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
-        <div className="absolute top-96 right-10 w-80 h-80 bg-secondary-container/20 rounded-full blur-3xl pointer-events-none -z-10"></div>
-
-        {/* Top Command & Filter Deck */}
-        <section className="flex flex-col gap-space-md mb-space-xl">
-          {/* Search and Express Banner */}
-          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
-            {/* Search Input with focus-ring styling */}
-            <div className="relative flex-1 max-w-2xl">
-              <div className="flex items-center w-full h-[48px] sm:h-[52px] bg-surface-container-lowest rounded-full shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06)] px-3 sm:px-space-md transition-all focus-within:shadow-[0_4px_24px_rgba(255,94,58,0.2)] border border-surface-container/60">
-                <span className="material-symbols-outlined text-outline text-xl sm:text-2xl mr-1.5 sm:mr-space-xs shrink-0">search</span>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search burgers, beverages, thalis..."
-                  className="w-full min-w-0 bg-transparent border-none outline-none font-body-md text-on-surface placeholder:text-on-surface-variant/70 text-body-sm sm:text-body-md"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="p-1 rounded-full text-on-surface-variant hover:text-on-surface shrink-0"
-                  >
-                    <span className="material-symbols-outlined text-lg">close</span>
-                  </button>
-                )}
-                <button
-                  className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-surface-container text-on-surface-variant transition-colors ml-0.5 sm:ml-1 shrink-0"
-                  title="Voice Search"
-                >
-                  <span className="material-symbols-outlined text-lg sm:text-xl">mic</span>
-                </button>
-                <span className="text-outline-variant mx-1 shrink-0">|</span>
-                <button
-                  onClick={() => setVegOnly(!vegOnly)}
-                  className="flex items-center gap-1 px-1.5 sm:px-space-xs py-1 rounded-full text-primary font-label-sm text-label-sm hover:bg-surface-container-low transition-colors font-bold shrink-0"
-                >
-                  <span className="material-symbols-outlined text-sm">tune</span>
-                  <span className="hidden sm:inline">Filters</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Status Pills / Express Pickup Banner */}
-            <div className="flex items-center gap-space-xs flex-wrap">
-              <div className="flex items-center gap-1.5 sm:gap-space-xs px-2.5 sm:px-space-sm py-1.5 sm:py-2 rounded-full bg-surface-container-lowest shadow-sm border border-surface-container/60 text-xs sm:text-label-sm">
-                <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-secondary animate-ping shrink-0"></span>
-                <span className="font-label-sm text-on-surface">Kitchen Status:</span>
-                <span className="font-label-md text-secondary font-bold">Optimal (Queue: ~7m)</span>
-              </div>
-              <div className="flex items-center gap-1 sm:gap-space-xs px-2.5 sm:px-space-sm py-1.5 sm:py-2 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-xs sm:text-label-sm shadow-sm font-bold">
-                <span className="material-symbols-outlined text-sm shrink-0">bolt</span>
-                <span>Express Pass Active</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Station & Category Pills */}
-          <div className="flex items-center gap-space-xs overflow-x-auto pb-1 no-scrollbar text-nowrap">
-            {categories.map(cat => {
-              const active = selectedCategory === cat.name;
-              const count = getCategoryCount(cat.name);
-              return (
-                <button
-                  key={cat.name}
-                  onClick={() => setSelectedCategory(cat.name)}
-                  className={`px-space-md py-2 rounded-full font-label-md text-label-md transition-all transform active:scale-95 flex items-center gap-1.5 cursor-pointer ${
-                    active
-                      ? 'bg-on-surface text-surface-container-lowest font-bold shadow-md'
-                      : 'bg-surface-container-lowest hover:bg-surface-container text-on-surface shadow-sm'
-                  }`}
-                >
-                  <span>{cat.icon ? `${cat.icon} ` : ''}{cat.name}</span>
-                  <span className={`text-label-sm px-1.5 py-0.5 rounded-full ${
-                    active
-                      ? 'bg-surface-container-lowest/25 text-surface-container-lowest'
-                      : 'bg-surface-container text-on-surface-variant'
-                  }`}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Quick Toggles Toolbar */}
-          <div className="flex items-center gap-space-xs flex-wrap">
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mr-1">
-              Quick Filters:
-            </span>
-            <button
-              onClick={() => setVegOnly(!vegOnly)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label-md text-label-md transition-all cursor-pointer ${
-                vegOnly
-                  ? 'bg-secondary text-on-secondary font-bold shadow-sm'
-                  : 'bg-[#ECFDF5] text-[#065F46] hover:bg-secondary-container'
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full ${vegOnly ? 'bg-white' : 'bg-[#10B981]'}`}></span>
-              <span>Veg Only</span>
-            </button>
-            <button
-              onClick={() => setBestsellerOnly(!bestsellerOnly)}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-label-md text-label-md shadow-sm transition-all cursor-pointer ${
-                bestsellerOnly
-                  ? 'bg-primary-container text-on-primary font-bold'
-                  : 'bg-surface-container-lowest hover:bg-surface-container text-on-surface'
-              }`}
-            >
-              <span>🔥 Bestsellers</span>
-            </button>
-            <button
-              onClick={() => setUnderTenMinOnly(!underTenMinOnly)}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-label-md text-label-md shadow-sm transition-all cursor-pointer ${
-                underTenMinOnly
-                  ? 'bg-primary-container text-on-primary font-bold'
-                  : 'bg-surface-container-lowest hover:bg-surface-container text-on-surface'
-              }`}
-            >
-              <span className="material-symbols-outlined text-sm">schedule</span>
-              <span>Prep under 10 min</span>
-            </button>
-            <button
-              onClick={() => setPlusDealsOnly(!plusDealsOnly)}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-label-md text-label-md shadow-[0_0_0_1px_rgba(245,158,11,0.25)] transition-all cursor-pointer ${
-                plusDealsOnly
-                  ? 'bg-amber-500 text-white font-bold'
-                  : 'bg-gradient-to-r from-amber-50 to-amber-100 text-amber-900'
-              }`}
-            >
-              <span className="material-symbols-outlined text-sm text-amber-600">stars</span>
-              <span>Plus Member Deals</span>
-            </button>
-          </div>
-        </section>
-
-        {/* Main Workspace Split: Menu Grid & Side Cart Drawer */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
-          {/* 8-Column Food Catalogue */}
-          <section className="xl:col-span-8 flex flex-col gap-space-lg">
-            {/* Section Header with Meta counters */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-0">
-              <div>
-                <span className="font-label-sm text-label-sm text-primary uppercase tracking-widest font-bold">
-                  Chef's Fresh Station
-                </span>
-                <h2 className="font-headline-md text-headline-md text-on-surface mt-0.5 font-bold">
-                  {selectedCategory === 'All Items' ? 'Popular Student Cravings' : selectedCategory}
-                </h2>
-              </div>
-              <span className="font-body-sm text-body-sm text-on-surface-variant">
-                Showing {filteredItems.length} curated campus hits
+    <div className="max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg lg:py-gutter-xl flex flex-col gap-gutter-xl lg:gap-section">
+      {/* Page Heading & Filter Chips */}
+      <section aria-labelledby="categories-page-title" className="flex flex-col gap-gutter-md">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+          <div className="flex flex-col gap-gutter-xs">
+            <div className="flex items-center gap-gutter-sm">
+              <h1 id="categories-page-title" className="font-headline text-headline-lg text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                {activeCatDef ? activeCatDef.label : 'All Categories'}
+              </h1>
+              <span className="px-gutter-sm py-0.5 rounded-full bg-indigo-soft text-indigo-on-soft font-label text-label-sm tabular-nums shrink-0">
+                {filteredFoods.length} items
               </span>
             </div>
+            <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+              Freshly prepared menu items from BunkBox campus counters
+            </p>
+          </div>
 
-            {/* Food Item Grid */}
-            {isLoadingMenu && menuItems.length === 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-                {[1, 2, 3, 4].map(n => (
-                  <div key={n} className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm animate-pulse border border-surface-container/50">
-                    <div className="w-full aspect-[4/3] bg-surface-container rounded-xl mb-3"></div>
-                    <div className="h-5 bg-surface-container rounded-md w-3/4 mb-2"></div>
-                    <div className="h-4 bg-surface-container rounded-md w-1/2"></div>
-                  </div>
-                ))}
-              </div>
-            ) : filteredItems.length === 0 ? (
-              <div className="p-6 sm:p-space-2xl bg-surface-container-lowest rounded-3xl text-center shadow-sm">
-                <span className="material-symbols-outlined text-5xl text-outline mb-2">fastfood</span>
-                <h3 className="font-title-lg text-title-lg text-on-surface font-bold">No items found</h3>
-                <p className="font-body-md text-body-md text-on-surface-variant mt-1">
-                  Try adjusting your search keywords or resetting the filters.
-                </p>
-                <button
-                  onClick={() => {
-                    setSearchQuery('');
-                    setSelectedCategory('All Items');
-                    setVegOnly(false);
-                    setBestsellerOnly(false);
-                    setUnderTenMinOnly(false);
-                    setPlusDealsOnly(false);
-                  }}
-                  className="mt-4 px-space-md py-2 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-bold"
-                >
-                  Reset All Filters
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-                {filteredItems.map(item => (
-                  <FoodCard key={item.id} item={item} />
-                ))}
-              </div>
-            )}
-
-            {/* Fresh Kitchen Promise Banner */}
-            <div className="flex flex-col sm:flex-row items-center gap-space-md p-4 sm:p-space-lg rounded-2xl bg-surface-container-low shadow-sm mt-space-md border border-surface-container/60">
-              <div className="w-12 h-12 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 shadow-md">
-                <span className="material-symbols-outlined text-2xl">eco</span>
-              </div>
-              <div className="flex-1 text-center sm:text-left">
-                <h4 className="font-title-md text-title-md text-on-surface font-bold">Fresh Campus Kitchen Promise</h4>
-                <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                  All cottage cheese (paneer) is sourced daily from the university dairy farm. ZERO palm oil is used in our fryers.
-                </p>
-              </div>
-              <button
-                onClick={() => alert("Nutrition Ledger:\n- 100% Zero Trans Fats\n- Farm Fresh Dairy Daily\n- Allergen-safe frying stations")}
-                className="font-label-md text-label-md text-primary hover:underline shrink-0 font-bold"
-              >
-                View Nutrition Ledger →
-              </button>
+          <div className="flex flex-wrap items-center gap-gutter-xs">
+            <div role="tablist" aria-label="Filter categories" className="flex items-center gap-gutter-xs overflow-x-auto pb-1 no-scrollbar">
+              {aisleTabs.map((tab) => {
+                const active = aisle === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setAisle(tab.key);
+                      if (selectedCat !== 'all') handleSelectCat('all');
+                    }}
+                    className={`px-gutter-md py-1.5 rounded-full font-label text-label-sm whitespace-nowrap transition-colors duration-150 ${
+                      active
+                        ? 'bg-indigo-brand text-indigo-on-brand'
+                        : 'bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card text-redesign-light-on-variant dark:text-redesign-dark-on-variant border border-redesign-light-border dark:border-redesign-dark-border'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
-          </section>
 
-          {/* 4-Column Sticky Cart Summary Panel / Tray */}
-          <aside className="xl:col-span-4 w-full sticky top-28 hidden xl:block">
-            <CartTray />
-          </aside>
+            <button
+              type="button"
+              onClick={() => setVegOnly((v) => !v)}
+              aria-pressed={vegOnly}
+              className={`px-gutter-md py-1.5 rounded-full font-label text-label-sm inline-flex items-center gap-1.5 transition-colors border ${
+                vegOnly
+                  ? 'bg-mint-soft text-mint-on-soft border-mint-brand/40'
+                  : 'bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card text-redesign-light-on-variant dark:text-redesign-dark-on-variant border-redesign-light-border dark:border-redesign-dark-border'
+              }`}
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-green-deep" />
+              <span>Veg Only</span>
+            </button>
+          </div>
         </div>
-      </div>
+
+        <CampusSearchBar value={query} onChange={handleSearch} onSubmit={handleSearch} className="max-w-lg" />
+      </section>
+
+      {/* 3x3 Mobile / 9-Col Desktop Category Tiles */}
+      <section aria-label="Browse by aisle">
+        <CategoryGrid
+          counts={categoryCounts}
+          selectedId={selectedCat}
+          onSelect={handleSelectCat}
+          showCounts
+        />
+      </section>
+
+      {isLoadingMenu ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-64 rounded-xl bg-redesign-light-surface-low dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border animate-pulse"
+            />
+          ))}
+        </div>
+      ) : (
+        <>
+          {/* Food & Brews Aisle */}
+          {(aisle === 'all' || aisle === 'food') && (
+            <section id="food-aisle" aria-labelledby="food-aisle-heading" className="flex flex-col gap-gutter-md">
+              <div className="flex items-center justify-between">
+                <h2 id="food-aisle-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                  Meals, Pizza &amp; Brews
+                </h2>
+                <span className="font-label text-label-sm text-mint-brand dark:text-mint-soft tabular-nums">
+                  {foodAisleItems.length} available
+                </span>
+              </div>
+
+              {foodAisleItems.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-md items-stretch">
+                  {foodAisleItems.map((item) => (
+                    <BunkProductCard key={item.id} item={item} />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-gutter-xl rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border text-center flex flex-col items-center gap-gutter-xs">
+                  <span className="material-symbols-outlined text-headline-lg text-redesign-light-on-variant dark:text-redesign-dark-on-variant" aria-hidden="true">
+                    search_off
+                  </span>
+                  <h3 className="font-title text-title-md">No matching items in this aisle</h3>
+                  <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+                    {activeCatDef && ['stationery', 'printing', 'essentials'].includes(activeCatDef.id)
+                      ? `${activeCatDef.label} items haven't been added to the campus catalog yet.`
+                      : 'Try clearing your search or selecting another category.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleSelectCat('all');
+                      handleSearch('');
+                      setVegOnly(false);
+                    }}
+                    className="mt-2 px-gutter-lg py-1.5 rounded-full bg-indigo-brand text-indigo-on-brand font-label text-label-sm"
+                  >
+                    Show All Items
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Campus Essentials Aisle (Honest empty state when no backend non-food catalog exists) */}
+          {(aisle === 'all' || aisle === 'campus') && (
+            <section id="campus-aisle" aria-labelledby="campus-aisle-heading" className="flex flex-col gap-gutter-md">
+              <div className="flex items-center justify-between">
+                <h2 id="campus-aisle-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                  Stationery, Printing &amp; Essentials
+                </h2>
+                <span className="font-label text-label-sm text-indigo-brand dark:text-indigo-bright">
+                  Campus Store
+                </span>
+              </div>
+
+              {campusAisleItems.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                  {campusAisleItems.map((item) => (
+                    <BunkProductCard key={item.id} item={item} horizontal />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-gutter-lg rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-dashed border-redesign-light-border dark:border-redesign-dark-border flex flex-col sm:flex-row items-center gap-gutter-md">
+                  <img
+                    src="/assets/stitch/all-nighter-study-kit.jpg"
+                    alt="Campus stationery preview"
+                    className="w-24 h-24 rounded-lg object-cover shrink-0 opacity-85"
+                  />
+                  <div className="flex-1 text-center sm:text-left flex flex-col gap-1">
+                    <span className="font-label text-label-sm text-indigo-brand dark:text-indigo-bright">
+                      Catalog Expansion
+                    </span>
+                    <h3 className="font-title text-title-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                      Stationery &amp; Printing Coming Soon
+                    </h3>
+                    <p className="text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+                      No stationery, printing, or hostel essential items are currently stocked in the backend catalog. All live campus food items are available above.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Late Night Aisle */}
+          {(aisle === 'all' || aisle === 'night') && (
+            <section id="night-aisle" aria-labelledby="night-aisle-heading" className="flex flex-col gap-gutter-md">
+              <div className="flex items-center justify-between">
+                <h2 id="night-aisle-heading" className="font-headline text-headline-md text-redesign-light-on-surface dark:text-redesign-dark-on-surface">
+                  Late Night Cravings &amp; Brews
+                </h2>
+                <span className="font-label text-label-sm text-berry-brand dark:text-berry-soft tabular-nums">
+                  {nightAisleItems.length} items
+                </span>
+              </div>
+
+              {nightAisleItems.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                  {nightAisleItems.slice(0, 6).map((item) => (
+                    <BunkProductCard key={item.id} item={item} horizontal badgeTone="berry" />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-gutter-lg rounded-xl bg-redesign-light-surface-card dark:bg-redesign-dark-surface-card border border-redesign-light-border dark:border-redesign-dark-border text-center text-body-sm text-redesign-light-on-variant dark:text-redesign-dark-on-variant">
+                  No dessert or late-night items matched your current filter.
+                </div>
+              )}
+            </section>
+          )}
+        </>
+      )}
     </div>
   );
 };

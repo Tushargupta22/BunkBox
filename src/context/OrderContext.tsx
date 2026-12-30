@@ -91,7 +91,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             }
           }
         }
-      } catch (err) {
+      } catch {
         // Silently handle polling errors
       }
     }, 3000);

@@ -1,0 +1,223 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useStudent } from '../context/StudentContext';
+import { useToast } from '../context/ToastContext';
+import { FoodDoodleBg } from '../components/bunkbox/FoodDoodleBg';
+import { ThemeToggle } from '../components/bunkbox/ThemeToggle';
+import { ToastNotification } from '../components/bunkbox/ToastNotification';
+
+export const Login: React.FC = () => {
+  const navigate = useNavigate();
+  const { login, forgotPassword } = useStudent();
+  const { showToast } = useToast();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [agreed, setAgreed] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (!agreed) {
+      setError('Please accept the Terms & Conditions to continue.');
+      return;
+    }
+    if (!email.trim() || !password) {
+      setError('Please enter your email and password.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const user = await login(email.trim(), password, 'student');
+      showToast(`Welcome back, ${user.name}!`);
+      navigate('/');
+    } catch (err: any) {
+      setError(err.message || 'Invalid email or password.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      showToast('Enter your college email first to request a reset', 'info');
+      return;
+    }
+    try {
+      const res = await forgotPassword({ email: email.trim() });
+      showToast(res.message || 'Password reset request processed', 'info');
+    } catch (err: any) {
+      showToast(err.message || 'Could not process password reset', 'error');
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen w-full bg-[#FFFDF5] dark:bg-[#120F0C] text-[#222222] dark:text-[#F5F5F7] font-jakarta antialiased flex items-center justify-center px-4 sm:px-8 py-8 sm:py-10 overflow-x-hidden transition-colors duration-200">
+      <FoodDoodleBg idPrefix="login" strokeColor="#FFB938" className="opacity-[0.18] dark:opacity-[0.10]" />
+
+      {/* Top Navigation Utilities */}
+      <div className="absolute top-4 inset-x-4 sm:inset-x-8 z-20 flex items-center justify-between">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF]/80 dark:bg-[#1B1916] border border-[#EFE9D8] dark:border-[#38332B] text-[13px] font-semibold text-[#222222] dark:text-[#F5F5F7]"
+        >
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_left</span>
+          <span>Home</span>
+        </Link>
+        <ThemeToggle compact />
+      </div>
+
+      {/* Responsive Container: Stacked on Mobile, Two-Column on Laptop */}
+      <main className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center mt-10 lg:mt-0">
+        {/* Brand + 3D Illustration */}
+        <section className="lg:col-span-5 flex flex-col items-center text-center lg:items-start lg:text-left gap-4 lg:gap-6">
+          <Link to="/" className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-[#171923] border border-[#FFE8B8] dark:border-[#38332B] p-1 flex items-center justify-center shrink-0">
+              <img
+                src="/assets/stitch/bunkbox-logo.png"
+                alt="BUNKBOX logo"
+                className="w-full h-full object-contain rounded-xl"
+              />
+            </div>
+            <span className="font-outfit font-extrabold text-[22px] tracking-tight text-[#222222] dark:text-[#F5F5F7]">
+              BUNKBOX
+            </span>
+          </Link>
+
+          <div className="w-full max-w-xs sm:max-w-sm rounded-3xl overflow-hidden shadow-[0_20px_50px_-12px_rgba(244,123,32,0.22)] border border-[#FFE8B8] dark:border-[#38332B] bg-[#FFFDF5] dark:bg-[#1B1916]">
+            <img
+              src="/assets/stitch/auth-3d-food-hero.jpg"
+              alt="3D burger, fries and drink illustration"
+              className="w-full h-44 sm:h-56 lg:h-64 object-cover"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5 lg:gap-2">
+            <h1 className="font-outfit font-extrabold text-[28px] lg:text-[36px] leading-tight tracking-tight text-[#222222] dark:text-[#F5F5F7]">
+              Welcome Back!
+            </h1>
+            <p className="text-[14px] lg:text-[15px] text-[#555555] dark:text-[#A3A3A3]">
+              Login to explore delicious campus food.
+            </p>
+          </div>
+        </section>
+
+        {/* Login Form Card */}
+        <section className="lg:col-span-7 rounded-3xl bg-[#FFFFFF] dark:bg-[#1B1916] border border-[#EFE9D8] dark:border-[#38332B] shadow-[0_24px_60px_-16px_rgba(34,34,34,0.08)] dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] p-6 sm:p-8 flex flex-col gap-5">
+          {error && (
+            <div role="alert" className="p-3 rounded-2xl bg-berry-soft text-berry-on-soft text-[13px] font-semibold">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="login-identifier" className="font-semibold text-[13px] text-[#222222] dark:text-[#F5F5F7]">
+                College Email
+              </label>
+              <input
+                id="login-identifier"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="aarav.cse@jecrc.ac.in"
+                autoComplete="email"
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-2xl bg-[#FFFFFF] dark:bg-[#24211D] border border-[#E6E0D0] dark:border-[#38332B] text-[14px] text-[#222222] dark:text-[#F5F5F7] placeholder-[#6E6A60] dark:placeholder-[#98989D] focus:border-[#F47B20] focus:ring-2 focus:ring-[#FFB938]/30 focus:outline-none"
+                required
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="login-password" className="font-semibold text-[13px] text-[#222222] dark:text-[#F5F5F7]">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  className="font-semibold text-[12px] text-[#B84A00] dark:text-[#FFB938] hover:underline"
+                >
+                  Forgot Password?
+                </button>
+              </div>
+              <div className="flex items-center gap-2 px-4 py-1 rounded-2xl bg-[#FFFFFF] dark:bg-[#24211D] border border-[#E6E0D0] dark:border-[#38332B] focus-within:border-[#F47B20] focus-within:ring-2 focus-within:ring-[#FFB938]/30">
+                <input
+                  id="login-password"
+                  type={showPw ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  className="w-full min-h-[40px] bg-transparent border-none p-0 text-[14px] text-[#222222] dark:text-[#F5F5F7] placeholder-[#6E6A60] dark:placeholder-[#98989D] focus:outline-none focus:ring-0"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((s) => !s)}
+                  aria-label="Toggle password visibility"
+                  className="text-[#555555] dark:text-[#A3A3A3] shrink-0 p-1"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    {showPw ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="w-4 h-4 rounded border-[#D4CCB8] text-[#F47B20] focus:ring-[#FFB938]"
+              />
+              <span className="text-[13px] text-[#555555] dark:text-[#A3A3A3]">
+                I agree to the <span className="font-semibold text-[#222222] dark:text-[#F5F5F7]">Terms &amp; Conditions</span>
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full min-h-[48px] py-3 px-5 rounded-2xl bg-gradient-to-r from-[#F47B20] via-[#FFB938] to-[#FFC94F] hover:brightness-95 active:scale-[0.98] disabled:opacity-60 text-[#222222] font-outfit font-bold text-[15px] shadow-[0_10px_24px_-6px_rgba(244,123,32,0.45)] transition-all"
+            >
+              {submitting ? 'Logging in...' : 'Login'}
+            </button>
+          </form>
+
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-px bg-[#E8E2D4] dark:bg-[#38332B]" />
+            <span className="text-[12px] font-medium text-[#555555] dark:text-[#A3A3A3]">Or login with</span>
+            <div className="flex-1 h-px bg-[#E8E2D4] dark:bg-[#38332B]" />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => showToast('Google Sign-In coming soon — please use email & password', 'info')}
+            className="w-full min-h-[48px] py-2.5 px-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#24211D] hover:bg-[#FAF6EA] dark:hover:bg-[#2C2823] border border-[#E6E0D0] dark:border-[#38332B] font-semibold text-[14px] text-[#222222] dark:text-[#F5F5F7] flex items-center justify-center gap-2.5 active:scale-[0.98] transition-all"
+          >
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97z" />
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.14H1.01v3.14C3.05 21.22 7.24 24 12 24z" />
+              <path fill="#FBBC05" d="M5.03 14.03c-.25-.74-.39-1.54-.39-2.36s.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.88 0 11.67s.37 4.22 1.01 5.5l4.02-3.14z" />
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.78 1.01 6.83l4.02 3.14c.98-2.95 3.73-5.22 6.97-5.22z" />
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <p className="text-center text-[13px] text-[#555555] dark:text-[#A3A3A3] pt-1">
+            Don&apos;t have an account?{' '}
+            <Link to="/signup" className="font-bold text-[#B84A00] dark:text-[#FFB938] hover:underline">
+              Sign Up
+            </Link>
+          </p>
+        </section>
+      </main>
+
+      <ToastNotification />
+    </div>
+  );
+};

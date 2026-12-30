@@ -7,7 +7,7 @@ const GUEST_STUDENT: StudentProfile = {
   id: '',
   name: 'Campus Guest',
   shortName: 'Guest',
-  department: 'JECRC Student',
+  department: 'BunkBox Student',
   year: '',
   hall: 'Campus Dining Hall',
   studentId: '',
@@ -81,7 +81,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return GUEST_STUDENT;
     }
 
-    const nameParts = (user.name || 'JECRC Student').split(' ');
+    const nameParts = (user.name || 'BunkBox Student').split(' ');
     const shortName = nameParts.length > 1 ? `${nameParts[0]} ${nameParts[1][0]}.` : nameParts[0];
 
     const hasActiveSub = !!(user.subscription?.isActive && new Date(user.subscription.endDate) > new Date());
@@ -92,7 +92,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       shortName,
       department: user.department || (user.role === 'admin' ? 'Campus Administration' : 'B.Tech CS'),
       year: user.year || (user.role === 'admin' ? 'Staff' : 'Year 3'),
-      hall: 'JECRC Central Dining',
+      hall: 'BunkBox Central Hub',
       studentId: user.studentId || `STU${user._id.slice(-4)}`,
       isPlusMember: hasActiveSub,
       plusExpiry: user.subscription?.endDate
@@ -118,7 +118,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     try {
       const res = await authApi.getMe();
       if (res && res.user) {
-        let updatedUser = { ...res.user };
+        const updatedUser = { ...res.user };
         try {
           const lbRes = await leaderboardApi.getLeaderboard('daily');
           if (lbRes && lbRes.leaderboard) {
